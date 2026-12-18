@@ -31,7 +31,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative grid size-9 place-items-center overflow-hidden rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-fg"
+      className="relative grid size-10 place-items-center overflow-hidden rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-fg"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

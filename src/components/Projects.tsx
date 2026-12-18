@@ -5,6 +5,7 @@ import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import type { MouseEvent } from "react";
 import { clientWork, projects, type Project } from "@/data/content";
 import { ProjectGraph } from "./ProjectGraph";
+import { ProjectTree } from "./ProjectTree";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -25,7 +26,7 @@ function ProjectCard({ project }: { project: Project }) {
       onMouseMove={trackPointer}
       whileHover={{ y: -6 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="group relative h-full scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-elevated p-7"
+      className="group relative h-full scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-elevated p-5 sm:p-7"
     >
       <div
         aria-hidden="true"
@@ -87,7 +88,13 @@ export function Projects() {
       />
 
       <Reveal className="mb-16 rounded-3xl border border-line bg-elevated/40 p-4 sm:p-8">
-        <ProjectGraph />
+        {/* Interactive map on tablets and up, a vertical tree on phones */}
+        <div className="hidden md:block">
+          <ProjectGraph />
+        </div>
+        <div className="md:hidden">
+          <ProjectTree />
+        </div>
       </Reveal>
 
       <Stagger className="grid gap-6 md:grid-cols-2">

@@ -161,7 +161,7 @@ function createSimulation(nodes: GNode[]): Simulation<GNode, GLink> {
     });
 }
 
-function scrollToProject(slug: string) {
+export function scrollToProject(slug: string) {
   const card = document.getElementById(`project-${slug}`);
   if (!card) return;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -239,11 +239,11 @@ export function ProjectGraph() {
 
   return (
     <div>
-      <div className="-mx-6 overflow-x-auto px-6 sm:mx-0 sm:px-0">
+      <div>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          className="mx-auto block w-full min-w-[720px] select-none"
+          className="mx-auto block w-full select-none"
           role="group"
           aria-label="Map of my projects and the technologies each one uses"
           onPointerMove={onMove}
@@ -346,7 +346,9 @@ export function ProjectGraph() {
                         animate={inView ? { r } : {}}
                         transition={{ type: "spring", stiffness: 220, damping: 15, delay }}
                       />
-                      <Icon x={-10} y={-10} width={20} height={20} className="pointer-events-none text-accent" aria-hidden="true" />
+                      <g transform="translate(-11 -11)" className="pointer-events-none text-accent">
+                        <Icon width={22} height={22} aria-hidden="true" />
+                      </g>
                       <text y={r + 20} textAnchor="middle" className="pointer-events-none fill-fg text-[15px] font-semibold">
                         {project.name}
                       </text>
@@ -374,16 +376,21 @@ export function ProjectGraph() {
         </svg>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
-        {(Object.keys(techCategories) as TechCategory[]).map((c) => (
-          <span key={c} className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full" style={{ background: categoryColor[c] }} />
-            {techCategories[c]}
-          </span>
-        ))}
-        <span className="hidden text-xs sm:inline">· Hover to trace a project, drag to rearrange, click to read more</span>
-        <span className="text-xs sm:hidden">· Swipe sideways to see the whole map, tap a project to read more</span>
-      </div>
+      <MapLegend hint="Hover to trace a project, drag to rearrange, click to read more" />
+    </div>
+  );
+}
+
+export function MapLegend({ hint }: { hint: string }) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
+      {(Object.keys(techCategories) as TechCategory[]).map((c) => (
+        <span key={c} className="inline-flex items-center gap-2">
+          <span className="size-2.5 rounded-full" style={{ background: categoryColor[c] }} />
+          {techCategories[c]}
+        </span>
+      ))}
+      <span className="basis-full text-center text-xs">{hint}</span>
     </div>
   );
 }

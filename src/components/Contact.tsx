@@ -49,7 +49,7 @@ export function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3.5 font-mono text-sm text-muted transition-colors hover:border-accent hover:text-fg"
+                className="inline-flex max-w-full items-center gap-2 rounded-full border border-line px-4 py-3.5 font-mono text-xs break-all text-muted transition-colors hover:border-accent hover:text-fg sm:px-5 sm:text-sm"
               >
                 {site.email}
                 <AnimatePresence mode="wait" initial={false}>

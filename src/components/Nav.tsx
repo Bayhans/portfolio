@@ -81,7 +81,7 @@ export function Nav() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid size-9 place-items-center rounded-full border border-line"
+            className="grid size-10 place-items-center rounded-full border border-line"
           >
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>

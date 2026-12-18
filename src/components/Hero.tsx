@@ -43,11 +43,11 @@ export function Hero() {
           Open to freelance projects
         </motion.p>
 
-        <motion.h1 variants={item} className="text-5xl font-semibold tracking-tight sm:text-7xl">
+        <motion.h1 variants={item} className="text-[2.6rem] leading-tight font-semibold tracking-tight sm:text-7xl">
           Hi, I&apos;m {site.firstName}.
         </motion.h1>
 
-        <motion.p variants={item} className="mt-4 min-h-[1.3em] text-3xl font-semibold tracking-tight sm:text-5xl">
+        <motion.p variants={item} className="mt-3 min-h-[1.3em] text-2xl font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
           <TypingRoles phrases={heroRoles} />
         </motion.p>
 
@@ -84,7 +84,7 @@ export function Hero() {
       <motion.a
         href="#about"
         aria-label="Scroll to About"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted hover:text-fg"
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 text-muted hover:text-fg sm:block"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, y: [0, 8, 0] }}
         transition={{ opacity: { delay: 1.2 }, y: { duration: 1.8, repeat: Infinity, ease: "easeInOut" } }}

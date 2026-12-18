@@ -17,7 +17,7 @@ export function About() {
 
       <div className="grid gap-14 lg:grid-cols-[280px_1fr]">
         <Reveal className="mx-auto lg:mx-0">
-          <div className="relative size-56 sm:size-64">
+          <div className="relative mx-auto size-56 sm:size-64 lg:mx-0">
             <motion.div
               aria-hidden="true"
               className="absolute -inset-1 rounded-full bg-[conic-gradient(from_0deg,var(--accent),var(--accent-2),var(--accent))] opacity-80 blur-[2px]"
