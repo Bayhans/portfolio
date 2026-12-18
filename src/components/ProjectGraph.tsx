@@ -11,25 +11,25 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import { motion, useInView } from "framer-motion";
-import { BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { clientWork, coretrek, projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import { hubIcons, SvgIcon, techIcon, workIcons } from "./graphIcons";
 import {
   computeLayout,
+  labelOf,
   linkSpecs,
   nodeSpecs,
-  radius,
+  PROJECT_FONT,
   TALL,
+  TECH_FONT,
   WIDE,
   type Kind,
   type LayoutConfig,
   type Point,
 } from "./graphLayout";
 
-// An interactive map: me in the middle, my projects around me, and the technologies each one uses.
-// Two shapes of the same map: wide for tablets and up, tall for phones.
-
-const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
+// An interactive map: me in the middle, my projects and CoreTrek around me, and what each one is built with.
+// Two shapes of the same map: wide (with names) for tablets and up, tall (icons, names on tap) for phones.
 
 export const categoryColor: Record<TechCategory, string> = {
   frontend: "var(--accent)",
@@ -41,6 +41,9 @@ export const categoryColor: Record<TechCategory, string> = {
 type GNode = SimulationNodeDatum & { id: string; kind: Kind };
 type GLink = SimulationLinkDatum<GNode>;
 
+const kindOf = new Map(nodeSpecs.map((n) => [n.id, n.kind]));
+const order = new Map(nodeSpecs.map((n, i) => [n.id, i]));
+
 const neighbours = new Map<string, Set<string>>();
 for (const { source, target } of linkSpecs) {
   if (!neighbours.has(source)) neighbours.set(source, new Set());
@@ -49,8 +52,32 @@ for (const { source, target } of linkSpecs) {
   neighbours.get(target)!.add(source);
 }
 
+const hubIcon = (slug: string) =>
+  slug === coretrek.slug ? hubIcons.briefcase : hubIcons[projects.find((p) => p.slug === slug)!.icon];
+const workIcon = (slug: string) => workIcons[clientWork.find((w) => w.slug === slug)!.icon];
+const hasStatus = (slug: string) => Boolean(projects.find((p) => p.slug === slug)?.status);
+
+/** The page element a point opens: its project card, or the client work list for CoreTrek */
+function targetElement(id: string): string | null {
+  const kind = kindOf.get(id);
+  if (kind === "work") return `work-${id}`;
+  if (kind === "project") return id === coretrek.slug ? "client-work" : `project-${id}`;
+  return null;
+}
+
+export function scrollToTarget(elementId: string) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  el.animate([{ boxShadow: "0 0 0 0 var(--ring)" }, { boxShadow: "0 0 0 10px transparent" }], {
+    duration: 1400,
+    delay: reduce ? 0 : 450,
+    easing: "ease-out",
+  });
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const collideRadius = (d: GNode) => (d.kind === "tech" ? 30 : d.kind === "project" ? 48 : 52);
 
 const variants: Record<"wide" | "tall", { config: LayoutConfig; home: Record<string, Point> }> = {
   wide: { config: WIDE, home: computeLayout(WIDE) },
@@ -62,9 +89,12 @@ const snapshot = (nodes: GNode[]): Record<string, Point> =>
     nodes.map((n) => [n.id, { x: Math.round((n.x ?? 0) * 10) / 10, y: Math.round((n.y ?? 0) * 10) / 10 }]),
   );
 
-// Used only while dragging: springs pull every node back home, links drag neighbours along a little
-function createSimulation(nodes: GNode[], home: Record<string, Point>, W: number, H: number): Simulation<GNode, GLink> {
+// Used only while dragging: springs pull every point back home, links drag neighbours along a little
+function createSimulation(nodes: GNode[], home: Record<string, Point>, c: LayoutConfig): Simulation<GNode, GLink> {
   const links: GLink[] = linkSpecs.map((l) => ({ ...l }));
+  const margin = c.labels ? 40 : 20;
+  const collide = (d: GNode) =>
+    c.labels ? (d.kind === "tech" ? 30 : d.kind === "work" ? 34 : c.r[d.kind] + 24) : c.r[d.kind] + 6;
   return forceSimulation(nodes)
     .force(
       "link",
@@ -79,43 +109,43 @@ function createSimulation(nodes: GNode[], home: Record<string, Point>, W: number
     )
     .force("x", forceX<GNode>((d) => home[d.id].x).strength(0.12))
     .force("y", forceY<GNode>((d) => home[d.id].y).strength(0.12))
-    .force("collide", forceCollide<GNode>(collideRadius))
+    .force("collide", forceCollide<GNode>(collide))
     .on("tick", () => {
       for (const n of nodes) {
-        n.x = clamp(n.x ?? 0, 40, W - 40);
-        n.y = clamp(n.y ?? 0, 40, H - 40);
+        n.x = clamp(n.x ?? 0, margin, c.W - margin);
+        n.y = clamp(n.y ?? 0, margin, c.H - margin);
       }
     });
 }
 
-export function scrollToProject(slug: string) {
-  const card = document.getElementById(`project-${slug}`);
-  if (!card) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-  card.animate(
-    [{ boxShadow: "0 0 0 0 var(--ring)" }, { boxShadow: "0 0 0 10px transparent" }],
-    { duration: 1400, delay: reduce ? 0 : 450, easing: "ease-out" },
-  );
-}
-
 export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }) {
-  const { config, home } = variants[variant];
-  const { W, H } = config;
+  const { config: c, home } = variants[variant];
+  const { W, H } = c;
   const gradient = `graph-accent-${variant}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const inView = useInView(svgRef, { once: true, margin: "-120px" });
   const [pos, setPos] = useState(home);
   const [active, setActive] = useState<string | null>(null);
   const sim = useRef<{ sim: Simulation<GNode, GLink>; byId: Map<string, GNode> } | null>(null);
-  const drag = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: string; startX: number; startY: number; moved: boolean; touch: boolean } | null>(null);
 
-  const order = useMemo(() => new Map(nodeSpecs.map((n, i) => [n.id, i])), []);
+  // Touching a point drags it instead of scrolling the page; touching empty space still scrolls
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onTouchStart = (e: TouchEvent) => {
+      if ((e.target as Element).closest("[data-node]")) e.preventDefault();
+    };
+    svg.addEventListener("touchstart", onTouchStart, { passive: false });
+    return () => svg.removeEventListener("touchstart", onTouchStart);
+  }, []);
+
   const related = active ? new Set([active, ...(neighbours.get(active) ?? [])]) : null;
   const dim = (id: string) => (related && !related.has(id) ? 0.15 : 1);
-  const linkDim = (s: string, t: string) => (related && !(related.has(s) && related.has(t) && (s === active || t === active)) ? 0.08 : 1);
+  const linkDim = (s: string, t: string) =>
+    related && !(related.has(s) && related.has(t) && (s === active || t === active)) ? 0.08 : 1;
 
-  // The physics only wakes up when someone drags a node
+  // The physics only wakes up when someone drags a point
   function ensureSimulation() {
     if (sim.current) return sim.current;
     const nodes: GNode[] = nodeSpecs.map((n) =>
@@ -123,37 +153,37 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         ? { ...n, x: pos[n.id].x, y: pos[n.id].y, fx: pos[n.id].x, fy: pos[n.id].y }
         : { ...n, x: pos[n.id].x, y: pos[n.id].y },
     );
-    const s = createSimulation(nodes, home, W, H).alpha(0).stop();
+    const s = createSimulation(nodes, home, c).alpha(0).stop();
     s.on("tick.render", () => setPos(snapshot(nodes)));
     sim.current = { sim: s, byId: new Map(nodes.map((n) => [n.id, n])) };
     return sim.current;
   }
 
   function toSvgPoint(e: ReactPointerEvent): Point | null {
-    const svg = svgRef.current;
-    const ctm = svg?.getScreenCTM();
-    if (!svg || !ctm) return null;
+    const ctm = svgRef.current?.getScreenCTM();
+    if (!ctm) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     return { x: p.x, y: p.y };
   }
 
   function onNodeDown(e: ReactPointerEvent, id: string) {
-    drag.current = { id, startX: e.clientX, startY: e.clientY, moved: false };
-    if (e.pointerType === "touch" || id === "me") return; // touch: tap only, so the page still scrolls
-    svgRef.current?.setPointerCapture(e.pointerId);
+    drag.current = { id, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== "mouse" };
+    if (id !== "me") svgRef.current?.setPointerCapture(e.pointerId);
   }
 
   function onMove(e: ReactPointerEvent) {
     const d = drag.current;
-    if (!d || e.pointerType === "touch" || d.id === "me") return;
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 4) return;
+    if (!d || d.id === "me") return;
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < (d.touch ? 8 : 4)) return;
     const p = toSvgPoint(e);
     if (!p) return;
+    if (!d.moved) setActive(d.id);
     d.moved = true;
     const { sim: s, byId } = ensureSimulation();
     const node = byId.get(d.id)!;
-    node.fx = clamp(p.x, 40, W - 40);
-    node.fy = clamp(p.y, 40, H - 40);
+    const margin = c.labels ? 40 : 20;
+    node.fx = clamp(p.x, margin, W - margin);
+    node.fy = clamp(p.y, margin, H - margin);
     s.alphaTarget(0.3).restart();
   }
 
@@ -166,166 +196,280 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
       node.fx = null;
       node.fy = null;
       sim.current.sim.alphaTarget(0);
-    } else if (projects.some((p) => p.slug === d.id)) {
-      scrollToProject(d.id);
+      return;
+    }
+    const target = targetElement(d.id);
+    if (c.labels) {
+      // wide: names are visible, so a click opens straight away
+      if (target) scrollToTarget(target);
+    } else if (active === d.id && target) {
+      // tall: first tap shows the name, a second tap opens it
+      scrollToTarget(target);
+    } else {
+      setActive(d.id === "me" ? null : d.id);
     }
   }
 
+  const activeKind = active ? kindOf.get(active) : null;
+
   return (
     <div>
-      <div>
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${W} ${H}`}
-          className="mx-auto block w-full select-none"
-          role="group"
-          aria-label="Map of my projects and the technologies each one uses"
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          onPointerLeave={() => setActive(null)}
-        >
-          <defs>
-            <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" />
-              <stop offset="100%" stopColor="var(--accent-2)" />
-            </linearGradient>
-          </defs>
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${H}`}
+        className="mx-auto block w-full select-none"
+        role="group"
+        aria-label="Map of my projects, my client work at CoreTrek and the technologies behind them"
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onPointerDown={(e) => {
+          if (!(e.target as Element).closest("[data-node]")) setActive(null);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setActive(null);
+        }}
+      >
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--accent)" />
+            <stop offset="100%" stopColor="var(--accent-2)" />
+          </linearGradient>
+        </defs>
 
-          {/* Links */}
-          <g>
-            {linkSpecs.map(({ source, target }, i) => {
-              const a = pos[source];
-              const b = pos[target];
-              const fromMe = source === "me";
-              const t = tech[target];
-              return (
-                <g key={`${source}-${target}`} style={{ opacity: linkDim(source, target), transition: "opacity 0.25s" }}>
+        {/* Links */}
+        <g>
+          {linkSpecs.map(({ source, target }, i) => {
+            const a = pos[source];
+            const b = pos[target];
+            const fromMe = source === "me";
+            const t = tech[target];
+            return (
+              <g key={`${source}-${target}`} style={{ opacity: linkDim(source, target), transition: "opacity 0.25s" }}>
                 <motion.line
                   x1={a.x}
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke={fromMe ? `url(#${gradient})` : t ? categoryColor[t.category] : "var(--border)"}
+                  stroke={fromMe ? `url(#${gradient})` : t ? categoryColor[t.category] : "var(--muted)"}
                   strokeWidth={fromMe ? 2 : 1.25}
                   strokeLinecap="round"
                   initial={{ pathLength: 0, opacity: 0 }}
                   animate={inView ? { pathLength: 1, opacity: fromMe ? 0.7 : 0.45 } : {}}
-                  transition={{ duration: 0.9, delay: (fromMe ? 0.1 : 0.6) + i * 0.015 }}
+                  transition={{ duration: 0.9, delay: (fromMe ? 0.1 : 0.6) + i * 0.012 }}
                 />
-                </g>
-              );
-            })}
-          </g>
+              </g>
+            );
+          })}
+        </g>
 
-          {/* Nodes */}
-          {nodeSpecs.map(({ id, kind }) => {
-            const p = pos[id];
-            const r = radius(kind);
-            const project = kind === "project" ? projects.find((x) => x.slug === id)! : null;
-            const t = kind === "tech" ? tech[id] : null;
-            const Icon = project ? icons[project.icon] : null;
-            const delay = kind === "me" ? 0 : kind === "project" ? 0.25 + order.get(id)! * 0.08 : 0.8 + order.get(id)! * 0.025;
-            const interactive = kind === "project";
+        {/* Points */}
+        {nodeSpecs.map(({ id, kind }) => {
+          const p = pos[id];
+          const r = c.r[kind];
+          const t = kind === "tech" ? tech[id] : null;
+          const opens = targetElement(id) !== null;
+          const delay =
+            kind === "me" ? 0 : kind === "project" ? 0.25 + order.get(id)! * 0.08 : 0.7 + order.get(id)! * 0.02;
 
-            return (
-              <g
-                key={id}
-                transform={`translate(${p.x} ${p.y})`}
-                style={{ opacity: dim(id), transition: "opacity 0.25s", cursor: kind === "me" ? "default" : interactive ? "pointer" : "grab" }}
-                onPointerEnter={() => setActive(id)}
-                onPointerDown={(e) => onNodeDown(e, id)}
-                tabIndex={interactive ? 0 : undefined}
-                role={interactive ? "link" : undefined}
-                aria-label={project ? `${project.name}: show project details` : undefined}
-                onFocus={() => setActive(id)}
-                onBlur={() => setActive(null)}
-                onKeyDown={(e) => {
-                  if (interactive && (e.key === "Enter" || e.key === " ")) {
-                    e.preventDefault();
-                    scrollToProject(id);
-                  }
-                }}
-              >
-                <motion.g
-                  initial={{ opacity: 0 }}
-                  animate={inView ? { opacity: 1 } : {}}
-                  transition={{ duration: 0.5, delay }}
-                >
-                  {kind === "me" && (
-                    <>
-                      <circle r={r + 10} fill={`url(#${gradient})`} opacity={0.18} className="animate-pulse" />
-                      <motion.circle
-                        fill={`url(#${gradient})`}
-                        initial={{ r: 0 }}
-                        animate={inView ? { r } : {}}
-                        transition={{ type: "spring", stiffness: 200, damping: 14 }}
-                      />
-                      <text textAnchor="middle" dy="0.35em" className="fill-white text-[15px] font-semibold">
-                        {site.firstName}
+          return (
+            <g
+              key={id}
+              data-node={id}
+              transform={`translate(${p.x} ${p.y})`}
+              style={{
+                opacity: dim(id),
+                transition: "opacity 0.25s",
+                cursor: kind === "me" ? "default" : "pointer",
+                touchAction: kind === "me" ? "auto" : "none",
+              }}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setActive(id);
+              }}
+              onPointerDown={(e) => onNodeDown(e, id)}
+              tabIndex={opens ? 0 : undefined}
+              role={opens ? "link" : undefined}
+              aria-label={opens ? `${labelOf(id, kind)}: show details` : undefined}
+              onFocus={() => setActive(id)}
+              onBlur={() => setActive(null)}
+              onKeyDown={(e) => {
+                const target = targetElement(id);
+                if (target && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  scrollToTarget(target);
+                }
+              }}
+            >
+              <motion.g initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ duration: 0.5, delay }}>
+                {/* bigger invisible hit area, easier to grab with a finger */}
+                <circle r={Math.max(r + 6, 20)} fill="transparent" />
+
+                {kind === "me" && (
+                  <>
+                    <circle r={r + 10} fill={`url(#${gradient})`} opacity={0.18} className="animate-pulse" />
+                    <motion.circle
+                      fill={`url(#${gradient})`}
+                      initial={{ r: 0 }}
+                      animate={inView ? { r } : {}}
+                      transition={{ type: "spring", stiffness: 200, damping: 14 }}
+                    />
+                    <text
+                      textAnchor="middle"
+                      dy="0.35em"
+                      className="pointer-events-none fill-white font-semibold"
+                      style={{ fontSize: c.labels ? 15 : 13 }}
+                    >
+                      {site.firstName}
+                    </text>
+                  </>
+                )}
+
+                {kind === "project" && (
+                  <>
+                    {hasStatus(id) && (
+                      <circle r={r + 6} fill="none" stroke="var(--accent)" strokeDasharray="3 5" opacity={0.7} />
+                    )}
+                    <motion.circle
+                      fill="var(--bg-elevated)"
+                      stroke={`url(#${gradient})`}
+                      strokeWidth={2.5}
+                      initial={{ r: 0 }}
+                      animate={inView ? { r } : {}}
+                      transition={{ type: "spring", stiffness: 220, damping: 15, delay }}
+                    />
+                    <SvgIcon icon={hubIcon(id)} size={c.labels ? 22 : 20} className="pointer-events-none text-accent" />
+                    {c.labels && (
+                      <text
+                        y={r + 20}
+                        textAnchor="middle"
+                        className="pointer-events-none fill-fg font-semibold"
+                        style={{ fontSize: PROJECT_FONT }}
+                      >
+                        {labelOf(id, kind)}
                       </text>
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
 
-                  {project && Icon && (
-                    <>
-                      {project.status && (
-                        <circle r={r + 7} fill="none" stroke="var(--accent)" strokeDasharray="3 5" opacity={0.7} />
-                      )}
-                      <motion.circle
-                        fill="var(--bg-elevated)"
-                        stroke={`url(#${gradient})`}
-                        strokeWidth={2.5}
-                        initial={{ r: 0 }}
-                        animate={inView ? { r } : {}}
-                        transition={{ type: "spring", stiffness: 220, damping: 15, delay }}
-                      />
-                      <g transform="translate(-11 -11)" className="pointer-events-none text-accent">
-                        <Icon width={22} height={22} aria-hidden="true" />
-                      </g>
-                      <text y={r + 20} textAnchor="middle" className="pointer-events-none fill-fg text-[15px] font-semibold">
-                        {project.name}
+                {kind === "work" && (
+                  <>
+                    <motion.circle
+                      fill="var(--bg-elevated)"
+                      stroke="var(--muted)"
+                      strokeWidth={1.5}
+                      initial={{ r: 0 }}
+                      animate={inView ? { r } : {}}
+                      transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
+                    />
+                    <SvgIcon icon={workIcon(id)} size={c.labels ? 13 : 16} className="pointer-events-none text-muted" />
+                    {c.labels && (
+                      <text
+                        y={r + 15}
+                        textAnchor="middle"
+                        className="pointer-events-none fill-muted"
+                        style={{ fontSize: TECH_FONT }}
+                      >
+                        {labelOf(id, kind)}
                       </text>
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
 
-                  {t && (
+                {t &&
+                  (c.labels ? (
                     <>
-                      <circle r={14} fill="transparent" />
                       <motion.circle
                         fill={categoryColor[t.category]}
                         initial={{ r: 0 }}
                         animate={inView ? { r } : {}}
                         transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
                       />
-                      <text y={r + 15} textAnchor="middle" className="pointer-events-none fill-muted text-[12px]">
+                      <text
+                        y={r + 15}
+                        textAnchor="middle"
+                        className="pointer-events-none fill-muted"
+                        style={{ fontSize: TECH_FONT }}
+                      >
                         {t.label}
                       </text>
                     </>
-                  )}
-                </motion.g>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+                  ) : (
+                    <>
+                      <motion.circle
+                        fill="var(--bg-elevated)"
+                        stroke={categoryColor[t.category]}
+                        strokeWidth={2}
+                        initial={{ r: 0 }}
+                        animate={inView ? { r } : {}}
+                        transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
+                      />
+                      <g style={{ color: categoryColor[t.category] }}>
+                        <SvgIcon icon={techIcon(id)} size={15} className="pointer-events-none" />
+                      </g>
+                    </>
+                  ))}
+              </motion.g>
+            </g>
+          );
+        })}
+
+        {/* Name of the tapped point (tall map only, where names are hidden) */}
+        {!c.labels && active && activeKind !== "me" && (
+          <NamePill
+            text={labelOf(active, activeKind!) + (targetElement(active) ? "  ›" : "")}
+            at={pos[active]}
+            r={c.r[activeKind!]}
+            W={W}
+          />
+        )}
+      </svg>
 
       <MapLegend
-        hint={variant === "wide" ? "Hover to trace a project, drag to rearrange, click to read more" : "Tap a project to read more"}
+        hint={
+          c.labels
+            ? "Hover to trace a project, drag the points around, click to open"
+            : "Tap a point to see its name, tap again to open it. Drag the points around."
+        }
       />
     </div>
+  );
+}
+
+function NamePill({ text, at, r, W }: { text: string; at: Point; r: number; W: number }) {
+  const w = text.length * 7.4 + 22;
+  const h = 26;
+  const above = at.y - r - 12 - h > 4;
+  const y = above ? at.y - r - 12 - h : at.y + r + 12;
+  const x = clamp(at.x - w / 2, 4, W - w - 4);
+  return (
+    <motion.g
+      key={text}
+      initial={{ opacity: 0, y: above ? 4 : -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15 }}
+      className="pointer-events-none"
+    >
+      <rect x={x} y={y} width={w} height={h} rx={13} fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth={1.25} />
+      <text x={x + w / 2} y={y + h / 2} dy="0.35em" textAnchor="middle" className="fill-fg font-medium" style={{ fontSize: 13 }}>
+        {text}
+      </text>
+    </motion.g>
   );
 }
 
 export function MapLegend({ hint }: { hint: string }) {
   return (
     <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
-      {(Object.keys(techCategories) as TechCategory[]).map((c) => (
-        <span key={c} className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full" style={{ background: categoryColor[c] }} />
-          {techCategories[c]}
+      {(Object.keys(techCategories) as TechCategory[]).map((cat) => (
+        <span key={cat} className="inline-flex items-center gap-2">
+          <span className="size-2.5 rounded-full" style={{ background: categoryColor[cat] }} />
+          {techCategories[cat]}
         </span>
       ))}
+      <span className="inline-flex items-center gap-2">
+        <span className="size-2.5 rounded-full border border-muted" />
+        Client work at CoreTrek
+      </span>
       <span className="basis-full text-center text-xs">{hint}</span>
     </div>
   );

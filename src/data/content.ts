@@ -95,6 +95,8 @@ export const tech: Record<string, { label: string; category: TechCategory }> = {
   esp32: { label: "ESP32", category: "tools" },
   openscad: { label: "OpenSCAD", category: "tools" },
   printing: { label: "3D printing", category: "tools" },
+  corepublish: { label: "CorePublish", category: "backend" },
+  twig: { label: "Twig", category: "frontend" },
 };
 
 export type Project = {
@@ -162,8 +164,25 @@ export const projects: Project[] = [
   },
 ];
 
-export const clientWork = [
+/** My time at CoreTrek, shown on the project map with the client projects below */
+export const coretrek = {
+  slug: "coretrek",
+  name: "CoreTrek",
+  tech: ["corepublish", "php", "twig"],
+};
+
+export const clientWork: {
+  slug: string;
+  icon: "users" | "card" | "plug" | "ship" | "eye";
+  name: string;
+  client: string;
+  url: string;
+  summary: string;
+  description: string;
+}[] = [
   {
+    slug: "crm",
+    icon: "users",
     name: "Internal CRM",
     client: "coretrek.no",
     url: "https://www.coretrek.no",
@@ -172,6 +191,8 @@ export const clientWork = [
       "Enhanced and extended an existing intranet CRM: searching, sorting and integrations with third parties (Visma and Moment).",
   },
   {
+    slug: "member-card",
+    icon: "card",
     name: "Member card",
     client: "hageselskapet.no",
     url: "https://www.hageselskapet.no",
@@ -179,6 +200,8 @@ export const clientWork = [
     description: "A feature that generates a member card as an image from the member's information.",
   },
   {
+    slug: "integrations",
+    icon: "plug",
     name: "Third-party integrations",
     client: "nsm.no",
     url: "https://www.nsm.no",
@@ -186,6 +209,8 @@ export const clientWork = [
     description: "Integration with the Webcruiter service to display job vacancies.",
   },
   {
+    slug: "ferry-routes",
+    icon: "ship",
     name: "New features",
     client: "basto-fosen.no",
     url: "https://basto-fosen.no/",
@@ -193,6 +218,8 @@ export const clientWork = [
     description: "New intranet and website features to easily mark ferry routes as in or out of service.",
   },
   {
+    slug: "accessibility",
+    icon: "eye",
     name: "Accessibility improvements",
     client: "atb.no",
     url: "https://www.atb.no/",

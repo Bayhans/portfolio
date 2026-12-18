@@ -1,90 +1,119 @@
 // Layout for the project map. Pure and deterministic, so the server and the browser compute the same positions.
-import { projects, tech } from "@/data/content";
+import { clientWork, coretrek, projects, tech } from "@/data/content";
 
-export type Kind = "me" | "project" | "tech";
+export type Kind = "me" | "project" | "work" | "tech";
 export type Point = { x: number; y: number };
+type Ellipse = [rx: number, ry: number];
 
 export type LayoutConfig = {
   W: number;
   H: number;
-  /** Angle (degrees, 0 = right, 90 = down) for each project, in ring order */
+  /** Show names under the points (wide) or only icons (tall, names appear on tap) */
+  labels: boolean;
+  /** Circle radius per kind of point */
+  r: Record<Kind, number>;
+  /** Angle (degrees, 0 = right, 90 = down) for each hub, in ring order */
   angles?: number[];
-  project: [rx: number, ry: number];
-  tech: [rx: number, ry: number];
-  shared: [rx: number, ry: number];
-  /** Second row for projects with many technologies */
-  inner: [rx: number, ry: number];
+  project: Ellipse;
+  tech: Ellipse;
+  shared: Ellipse;
+  /** Second row for hubs with many points */
+  inner: Ellipse;
   step: number;
   bigStep: number;
   sharedStep: number;
+  /** Fan each hub's points out around the hub itself (near/far rows) instead of on the outer ellipses;
+   *  shared points sit at `sharedDist` from the centre, between their hubs */
+  local?: { near: number; far: number; sharedDist: number };
 };
 
-/** Wide screens: Logistics (the most technologies) on the right, where its fan has room */
+/** Tablets and up: names under every point; Logistics (most points) right, CoreTrek along the bottom */
 export const WIDE: LayoutConfig = {
   W: 960,
-  H: 580,
-  angles: [180, -90, 0, 90],
-  project: [220, 140],
-  tech: [400, 245],
-  shared: [320, 205],
-  inner: [330, 200],
+  H: 660,
+  labels: true,
+  r: { me: 34, project: 24, work: 12, tech: 7 },
+  angles: [-160, -85, -5, 90, 155],
+  project: [230, 165],
+  tech: [410, 285],
+  shared: [330, 240],
+  inner: [335, 228],
   step: 16,
-  bigStep: 12,
+  bigStep: 11,
   sharedStep: 15,
 };
 
-/** Phones: the same map, laid out tall and narrow */
+/** Phones: the same map, tall and narrow, icons only (names appear on tap).
+ *  Logistics on top, CoreTrek at the bottom, the smaller projects along the sides. */
 export const TALL: LayoutConfig = {
   W: 340,
-  H: 720,
-  project: [100, 170],
-  tech: [150, 325],
-  shared: [128, 250],
-  inner: [112, 262],
-  step: 22,
-  bigStep: 15,
-  sharedStep: 18,
+  H: 780,
+  labels: false,
+  r: { me: 30, project: 22, work: 15, tech: 14 },
+  angles: [30, -30, -90, 95, 170],
+  project: [100, 200],
+  tech: [0, 0],
+  shared: [0, 0],
+  inner: [0, 0],
+  step: 30,
+  bigStep: 22,
+  sharedStep: 20,
+  local: { near: 85, far: 135, sharedDist: 135 },
 };
 
-export const usedTech = [...new Set(projects.flatMap((p) => p.tech))];
+/** Hubs are the points around me: my projects plus CoreTrek */
+export const hubs: { slug: string; name: string; tech: string[]; children: string[] }[] = [
+  ...projects.map((p) => ({ slug: p.slug, name: p.name, tech: p.tech, children: [] })),
+  { slug: coretrek.slug, name: coretrek.name, tech: coretrek.tech, children: clientWork.map((w) => w.slug) },
+];
+
+export const usedTech = [...new Set(hubs.flatMap((h) => h.tech))];
 export const nodeSpecs: { id: string; kind: Kind }[] = [
   { id: "me", kind: "me" },
-  ...projects.map((p) => ({ id: p.slug, kind: "project" as const })),
+  ...hubs.map((h) => ({ id: h.slug, kind: "project" as const })),
+  ...clientWork.map((w) => ({ id: w.slug, kind: "work" as const })),
   ...usedTech.map((t) => ({ id: t, kind: "tech" as const })),
 ];
 export const linkSpecs: { source: string; target: string }[] = [
-  ...projects.map((p) => ({ source: "me", target: p.slug })),
-  ...projects.flatMap((p) => p.tech.map((t) => ({ source: p.slug, target: t }))),
+  ...hubs.map((h) => ({ source: "me", target: h.slug })),
+  ...hubs.flatMap((h) => h.children.map((c) => ({ source: h.slug, target: c }))),
+  ...hubs.flatMap((h) => h.tech.map((t) => ({ source: h.slug, target: t }))),
 ];
 
-export const radius = (k: Kind) => (k === "me" ? 34 : k === "project" ? 24 : 7);
 export const PROJECT_FONT = 15;
 export const TECH_FONT = 12;
 
-// Ring order: start with the first project, then always the one sharing the most tech with the last
+export function labelOf(id: string, kind: Kind): string {
+  if (kind === "me") return "";
+  if (kind === "project") return hubs.find((h) => h.slug === id)!.name;
+  if (kind === "work") return clientWork.find((w) => w.slug === id)!.name;
+  return tech[id].label;
+}
+
+// Ring order: start with the first hub, then always the one sharing the most tech with the last
 const ring = (() => {
-  const left = [...projects];
+  const left = [...hubs];
   const out = [left.shift()!];
   while (left.length) {
     const last = out[out.length - 1];
-    const shared = (q: (typeof projects)[number]) => q.tech.filter((t) => last.tech.includes(t)).length;
+    const shared = (q: (typeof hubs)[number]) => q.tech.filter((t) => last.tech.includes(t)).length;
     let best = 0;
-    left.forEach((p, i) => {
-      if (shared(p) > shared(left[best])) best = i;
+    left.forEach((h, i) => {
+      if (shared(h) > shared(left[best])) best = i;
     });
     out.push(left.splice(best, 1)[0]);
   }
-  return out.map((p) => p.slug);
+  return out.map((h) => h.slug);
 })();
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
-/** Radial targets: projects on an inner ellipse, their own tech fanned out behind them,
- *  shared tech on a middle ellipse between the projects that use it. */
+/** Radial targets: hubs on an inner ellipse, their own points fanned out behind them,
+ *  shared tech on a middle ellipse between the hubs that use it. */
 function targets(c: LayoutConfig): Record<string, Point> {
   const CX = c.W / 2;
   const CY = c.H / 2;
-  const ellipse = (deg: number, [rx, ry]: [number, number]): Point => ({
+  const ellipse = (deg: number, [rx, ry]: Ellipse): Point => ({
     x: CX + rx * Math.cos(toRad(deg)),
     y: CY + ry * Math.sin(toRad(deg)),
   });
@@ -92,53 +121,77 @@ function targets(c: LayoutConfig): Record<string, Point> {
   const out: Record<string, Point> = { me: { x: CX, y: CY } };
   for (const slug of ring) out[slug] = ellipse(angle.get(slug)!, c.project);
 
-  const groups = new Map<string, { owners: string[]; techs: string[] }>();
-  for (const t of usedTech) {
-    const owners = ring.filter((slug) => projects.find((p) => p.slug === slug)!.tech.includes(t));
+  // Group every outer point by the hubs it belongs to
+  const groups = new Map<string, { owners: string[]; items: string[] }>();
+  const add = (owners: string[], id: string) => {
     const key = owners.join("+");
-    if (!groups.has(key)) groups.set(key, { owners, techs: [] });
-    groups.get(key)!.techs.push(t);
-  }
-  for (const { owners, techs } of groups.values()) {
+    if (!groups.has(key)) groups.set(key, { owners, items: [] });
+    groups.get(key)!.items.push(id);
+  };
+  for (const h of hubs) for (const child of h.children) add([h.slug], child);
+  for (const t of usedTech) add(ring.filter((slug) => hubs.find((h) => h.slug === slug)!.tech.includes(t)), t);
+
+  for (const { owners, items } of groups.values()) {
     const sx = owners.reduce((a, o) => a + Math.cos(toRad(angle.get(o)!)), 0);
     const sy = owners.reduce((a, o) => a + Math.sin(toRad(angle.get(o)!)), 0);
     const base = (Math.atan2(sy, sx) * 180) / Math.PI;
     const shared = owners.length > 1;
-    const big = !shared && techs.length > 5; // big fans alternate between two rows
+    const big = !shared && items.length > 5; // big fans alternate between two rows
     const step = shared ? c.sharedStep : big ? c.bigStep : c.step;
-    techs.forEach((t, i) => {
-      const deg = base + (i - (techs.length - 1) / 2) * step;
-      out[t] = ellipse(deg, shared ? c.shared : big && i % 2 ? c.inner : c.tech);
-    });
+    if (c.local) {
+      const L = c.local;
+      if (shared) {
+        // between the hubs, pushed out from the centre
+        const ax = owners.reduce((a, o) => a + out[o].x, 0) / owners.length - CX;
+        const ay = owners.reduce((a, o) => a + out[o].y, 0) / owners.length - CY;
+        const dir = (Math.atan2(ay, ax) * 180) / Math.PI;
+        const dist = Math.max(Math.hypot(ax, ay), L.sharedDist);
+        items.forEach((id, i) => {
+          const deg = dir + (i - (items.length - 1) / 2) * step;
+          out[id] = { x: CX + dist * Math.cos(toRad(deg)), y: CY + dist * Math.sin(toRad(deg)) };
+        });
+      } else {
+        // fanned out behind the hub, pointing away from the centre
+        const hub = out[owners[0]];
+        const dir = (Math.atan2(hub.y - CY, hub.x - CX) * 180) / Math.PI;
+        items.forEach((id, i) => {
+          const deg = dir + (i - (items.length - 1) / 2) * step;
+          const d = big && i % 2 ? L.far : L.near;
+          out[id] = { x: hub.x + d * Math.cos(toRad(deg)), y: hub.y + d * Math.sin(toRad(deg)) };
+        });
+      }
+    } else {
+      items.forEach((id, i) => {
+        const deg = base + (i - (items.length - 1) / 2) * step;
+        out[id] = ellipse(deg, shared ? c.shared : big && i % 2 ? c.inner : c.tech);
+      });
+    }
   }
   return out;
 }
 
-const labelOf = (id: string, kind: Kind) =>
-  kind === "me" ? "" : kind === "project" ? projects.find((p) => p.slug === id)!.name : tech[id].label;
-
-/** The area a node takes up, including its label underneath */
-function box(id: string, kind: Kind, p: Point) {
-  const r = radius(kind);
+/** The area a point takes up, including its name underneath when names are shown */
+export function box(c: LayoutConfig, id: string, kind: Kind, p: Point) {
+  const r = c.r[kind];
+  if (!c.labels || kind === "me") return { l: p.x - r, r: p.x + r, t: p.y - r, b: p.y + r };
   const font = kind === "project" ? PROJECT_FONT : TECH_FONT;
   const w = Math.max(labelOf(id, kind).length * font * 0.58, 2 * r);
-  const bottom = kind === "me" ? p.y + r : p.y + r + 8 + font;
-  return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - r, b: bottom };
+  return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - r, b: p.y + r + 8 + font };
 }
 
-/** Starts from the radial targets, then pushes apart any nodes whose dots or labels would overlap. */
+/** Starts from the radial targets, then pushes apart any points (and names) that would overlap. */
 export function computeLayout(c: LayoutConfig): Record<string, Point> {
   const goal = targets(c);
   const nodes = nodeSpecs.map((n) => ({ ...n, ...goal[n.id] }));
   const weight = (k: Kind) => (k === "me" ? 0 : k === "project" ? 0.3 : 1);
-  const pad = 6;
+  const pad = c.labels ? 6 : 8;
   for (let it = 0; it < 600; it++) {
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i];
         const b = nodes[j];
-        const A = box(a.id, a.kind, a);
-        const B = box(b.id, b.kind, b);
+        const A = box(c, a.id, a.kind, a);
+        const B = box(c, b.id, b.kind, b);
         const ox = Math.min(A.r, B.r) - Math.max(A.l, B.l) + pad;
         const oy = Math.min(A.b, B.b) - Math.max(A.t, B.t) + pad;
         if (ox <= 0 || oy <= 0) continue;
@@ -160,7 +213,7 @@ export function computeLayout(c: LayoutConfig): Record<string, Point> {
       if (n.kind === "me") continue;
       n.x += (goal[n.id].x - n.x) * 0.02;
       n.y += (goal[n.id].y - n.y) * 0.02;
-      const B = box(n.id, n.kind, n);
+      const B = box(c, n.id, n.kind, n);
       if (B.l < 2) n.x += 2 - B.l;
       if (B.r > c.W - 2) n.x -= B.r - (c.W - 2);
       if (B.t < 2) n.y += 2 - B.t;

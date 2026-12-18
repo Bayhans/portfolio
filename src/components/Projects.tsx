@@ -104,7 +104,7 @@ export function Projects() {
         ))}
       </Stagger>
 
-      <Reveal className="mt-24 mb-8">
+      <Reveal className="mt-24 mb-8 scroll-mt-28" id="client-work">
         <h3 className="text-2xl font-semibold tracking-tight">Client work</h3>
         <p className="mt-2 text-muted">Projects delivered for clients as a web developer at CoreTrek.</p>
       </Reveal>
@@ -113,10 +113,11 @@ export function Projects() {
         {clientWork.map((w) => (
           <StaggerItem key={w.name}>
             <a
+              id={`work-${w.slug}`}
               href={w.url}
               target="_blank"
               rel="noreferrer"
-              className="group block h-full rounded-xl border border-line p-5 transition-colors hover:border-accent/60 hover:bg-elevated"
+              className="group block h-full scroll-mt-28 rounded-xl border border-line p-5 transition-colors hover:border-accent/60 hover:bg-elevated"
             >
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">{w.name}</h4>
