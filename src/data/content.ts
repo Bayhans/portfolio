@@ -41,7 +41,7 @@ export const skillGroups = [
   },
   { label: "Data", items: ["PostgreSQL", "MySQL", "SQL Server", "Redis", "Firestore"] },
   { label: "Tools & DevOps", items: ["Git", "GitHub", "GitLab", "GitHub Actions", "Docker", "Postman", "Figma"] },
-  { label: "Hardware", items: ["ESP32", "OpenSCAD", "3D printing"] },
+  { label: "Hardware", items: ["ESP32-S3", "ESP32-C6", "STM32", "ESP-IDF / FreeRTOS", "NFC", "OpenSCAD", "3D printing"] },
 ];
 
 // Strengths shown next to the photo, each backed by the projects that prove it (slugs from `projects`)
@@ -92,7 +92,11 @@ export const tech: Record<string, { label: string; category: TechCategory }> = {
   mysql: { label: "MySQL", category: "data" },
   redis: { label: "Redis", category: "data" },
   docker: { label: "Docker", category: "tools" },
-  esp32: { label: "ESP32", category: "tools" },
+  esp32s3: { label: "ESP32-S3", category: "tools" },
+  esp32c6: { label: "ESP32-C6", category: "tools" },
+  stm32: { label: "STM32", category: "tools" },
+  espidf: { label: "ESP-IDF / FreeRTOS", category: "tools" },
+  nfc: { label: "NFC", category: "tools" },
   openscad: { label: "OpenSCAD", category: "tools" },
   printing: { label: "3D printing", category: "tools" },
 };
@@ -143,10 +147,10 @@ export const projects: Project[] = [
     status: "In progress",
     summary: "A split smart keyboard, designed and printed from scratch.",
     description:
-      "58 hot-swap keys with ceramic keycaps and per-key RGB, a trackball, scroll wheel and knob, two displays, NFC and a built-in power bank. Configurable on the keyboard itself, no computer needed.",
-    stack: ["ESP32-S3 / C6", "OpenSCAD", "3D printing"],
+      "58 hot-swap keys with ceramic keycaps and per-key RGB, a trackball, scroll wheel and a haptic knob, two displays, NFC and a built-in power bank. Each half runs its own controller (ESP32-S3 and ESP32-C6), with an STM32 driving the knob experiments. Configurable on the keyboard itself, no computer needed.",
+    stack: ["ESP32-S3", "ESP32-C6", "STM32", "ESP-IDF · C/C++ · FreeRTOS", "NFC", "OpenSCAD", "3D printing"],
     icon: "keyboard",
-    tech: ["esp32", "openscad", "printing"],
+    tech: ["esp32s3", "esp32c6", "stm32", "espidf", "nfc", "openscad", "printing"],
   },
   {
     slug: "komplettpizza",

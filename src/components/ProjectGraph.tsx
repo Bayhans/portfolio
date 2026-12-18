@@ -276,6 +276,8 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                 opacity: dim(id),
                 transition: "opacity 0.25s",
                 cursor: kind === "me" ? "default" : "pointer",
+                outline: "none",
+                WebkitTapHighlightColor: "transparent",
                 touchAction: kind === "me" ? "auto" : "none",
               }}
               onPointerEnter={(e) => {

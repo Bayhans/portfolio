@@ -30,28 +30,28 @@ export type LayoutConfig = {
 /** Tablets and up: names under every point; Logistics (most points) on the right, BayBoard at the bottom */
 export const WIDE: LayoutConfig = {
   W: 960,
-  H: 580,
+  H: 620,
   labels: true,
   r: { me: 34, project: 24, tech: 7 },
   angles: [180, -90, 0, 90],
-  project: [230, 150],
-  tech: [410, 250],
-  shared: [330, 210],
-  inner: [335, 200],
+  project: [230, 165],
+  tech: [410, 275],
+  shared: [330, 225],
+  inner: [335, 205],
   step: 16,
   bigStep: 12,
   sharedStep: 15,
 };
 
 /** Phones: the same map, tall and narrow, icons only (names appear on tap).
- *  Logistics on top, the other projects below it. */
+ *  Logistics on top, BayBoard lower left, KomplettPizza and Abjad on the right. */
 export const TALL: LayoutConfig = {
   W: 340,
-  H: 660,
+  H: 720,
   labels: false,
   r: { me: 30, project: 22, tech: 14 },
-  angles: [120, 20, -90, -160],
-  project: [100, 180],
+  angles: [60, 0, -90, 150],
+  project: [100, 190],
   tech: [0, 0],
   shared: [0, 0],
   inner: [0, 0],
