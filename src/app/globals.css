@@ -78,8 +78,84 @@ body {
   background-size: 28px 28px;
 }
 
+/* Typing caret blink */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Hero background lights: drift slowly for most visitors... */
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(14vw, 8vh) scale(1.15);
+  }
+  66% {
+    transform: translate(-6vw, 16vh) scale(0.9);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(-12vw, -10vh) scale(1.2);
+  }
+  75% {
+    transform: translate(6vw, -4vh) scale(0.9);
+  }
+}
+
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(10vw, -12vh);
+  }
+}
+
+/* ...and only glow softly in place for visitors who asked for reduced motion */
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.light-a {
+  animation: drift-a 18s ease-in-out infinite;
+}
+.light-b {
+  animation: drift-b 22s ease-in-out infinite;
+}
+.light-c {
+  animation: drift-c 16s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .light-a,
+  .light-b,
+  .light-c {
+    animation: glow 6s ease-in-out infinite;
+  }
+  .light-b {
+    animation-delay: -2s;
+  }
+  .light-c {
+    animation-delay: -4s;
   }
 }

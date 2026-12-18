@@ -3,9 +3,10 @@
 import { motion } from "framer-motion";
 import { Briefcase, Mail } from "lucide-react";
 import Image from "next/image";
-import { about, site, skillGroups, skillLevels } from "@/data/content";
+import { about, site, skillGroups } from "@/data/content";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
+import { SkillRings } from "./SkillRings";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -56,24 +57,8 @@ export function About() {
             ))}
           </Reveal>
 
-          <div className="mt-10 space-y-5">
-            {skillLevels.map((s, i) => (
-              <Reveal key={s.label} delay={0.1 * i}>
-                <div className="mb-2 flex justify-between text-sm">
-                  <span className="font-medium">{s.label}</span>
-                  <span className="font-mono text-muted">{s.value}%</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-line">
-                  <motion.div
-                    className="h-full rounded-full bg-linear-to-r from-accent to-accent-2"
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${s.value}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 + 0.15 * i }}
-                  />
-                </div>
-              </Reveal>
-            ))}
+          <div className="mt-10">
+            <SkillRings />
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, CodeXml, Globe, Keyboard, Truck } from "lucide-react";
 import type { MouseEvent } from "react";
 import { clientWork, projects, type Project } from "@/data/content";
+import { ProjectGraph } from "./ProjectGraph";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -20,10 +21,11 @@ function ProjectCard({ project }: { project: Project }) {
   const Icon = icons[project.icon];
   return (
     <motion.article
+      id={`project-${project.slug}`}
       onMouseMove={trackPointer}
       whileHover={{ y: -6 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="group relative h-full overflow-hidden rounded-2xl border border-line bg-elevated p-7"
+      className="group relative h-full scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-elevated p-7"
     >
       <div
         aria-hidden="true"
@@ -69,8 +71,12 @@ export function Projects() {
       <SectionHeading
         eyebrow="Projects"
         title="What I'm building, and what I've built."
-        intro="Most of my current work lives in private repositories. Here's what it covers."
+        intro="Most of my current work lives in private repositories. Here's how it fits together, and what each project covers."
       />
+
+      <Reveal className="mb-16 rounded-3xl border border-line bg-elevated/40 p-4 sm:p-8">
+        <ProjectGraph />
+      </Reveal>
 
       <Stagger className="grid gap-6 lg:grid-cols-3">
         {projects.map((p, i) => (

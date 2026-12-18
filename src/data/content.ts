@@ -46,12 +46,44 @@ export const skillGroups = [
 ];
 
 export const skillLevels = [
-  { label: "TypeScript / React", value: 95 },
-  { label: "PHP / MySQL", value: 90 },
-  { label: "C# / .NET", value: 85 },
+  { label: "TypeScript / React", value: 95, detail: "Next.js · Vite · Tailwind CSS" },
+  { label: "PHP / MySQL", value: 90, detail: "WordPress · MariaDB · Twig" },
+  { label: "C# / .NET", value: 85, detail: "ASP.NET Core · CQRS · WPF" },
 ];
 
+// Technologies shown in the project map, grouped by category
+export const techCategories = {
+  frontend: "Front-end",
+  backend: "Back-end",
+  data: "Data",
+  tools: "Hardware & tools",
+} as const;
+
+export type TechCategory = keyof typeof techCategories;
+
+export const tech: Record<string, { label: string; category: TechCategory }> = {
+  react: { label: "React", category: "frontend" },
+  typescript: { label: "TypeScript", category: "frontend" },
+  nextjs: { label: "Next.js", category: "frontend" },
+  tailwind: { label: "Tailwind CSS", category: "frontend" },
+  vite: { label: "Vite", category: "frontend" },
+  dotnet: { label: ".NET 8", category: "backend" },
+  aspnet: { label: "ASP.NET Core", category: "backend" },
+  cqrs: { label: "CQRS", category: "backend" },
+  wpf: { label: "WPF", category: "backend" },
+  php: { label: "PHP 8", category: "backend" },
+  wordpress: { label: "WordPress", category: "backend" },
+  postgres: { label: "PostgreSQL", category: "data" },
+  mysql: { label: "MySQL", category: "data" },
+  redis: { label: "Redis", category: "data" },
+  docker: { label: "Docker", category: "tools" },
+  esp32: { label: "ESP32", category: "tools" },
+  openscad: { label: "OpenSCAD", category: "tools" },
+  printing: { label: "3D printing", category: "tools" },
+};
+
 export type Project = {
+  slug: string;
   name: string;
   tag: string;
   status?: string;
@@ -59,10 +91,13 @@ export type Project = {
   description: string;
   stack: string[];
   icon: "book" | "truck" | "code" | "keyboard" | "globe";
+  /** Keys of `tech`, used to draw the project map */
+  tech: string[];
 };
 
 export const projects: Project[] = [
   {
+    slug: "abjad",
     name: "Abjad",
     tag: "Own project",
     status: "In progress",
@@ -71,8 +106,10 @@ export const projects: Project[] = [
       "Seven educational letter games, printable handwriting worksheets, a Quran reader with verse-by-verse recitation sync and a memorization tracker, plus a teacher studio for recording pronunciations in the browser. The interface works in Arabic (right-to-left), Norwegian and English.",
     stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "PostgreSQL"],
     icon: "book",
+    tech: ["react", "typescript", "vite", "tailwind", "postgres"],
   },
   {
+    slug: "logistics-api",
     name: "Logistics API",
     tag: "Parcel delivery · Backend",
     summary: "Backend for a parcel delivery company.",
@@ -80,8 +117,10 @@ export const projects: Project[] = [
       "REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and event sourcing, JWT authentication and Redis. Comes with a WPF admin application with tests and a public website.",
     stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js"],
     icon: "truck",
+    tech: ["dotnet", "aspnet", "cqrs", "redis", "wpf", "nextjs"],
   },
   {
+    slug: "delivery-platform",
     name: "Delivery Platform",
     tag: "Delivery management · Full stack",
     summary: "Browser-based delivery management, no apps to install.",
@@ -89,8 +128,10 @@ export const projects: Project[] = [
       "Admin and warehouse pages for staff, a driver view for phones and a private tracking link for every customer. Runs as a WordPress plugin or standalone on any PHP host, with database migrations that apply themselves safely.",
     stack: ["PHP 8", "MySQL", "WordPress", "Docker"],
     icon: "code",
+    tech: ["php", "wordpress", "mysql", "docker"],
   },
   {
+    slug: "bayboard",
     name: "BayBoard",
     tag: "Own project · Hardware",
     status: "In progress",
@@ -99,14 +140,17 @@ export const projects: Project[] = [
       "58 hot-swap keys with ceramic keycaps and per-key RGB, a trackball, scroll wheel and knob, two displays, NFC and a built-in power bank. Configurable on the keyboard itself, no computer needed.",
     stack: ["ESP32-S3 / C6", "OpenSCAD", "3D printing"],
     icon: "keyboard",
+    tech: ["esp32", "openscad", "printing"],
   },
   {
+    slug: "community-website",
     name: "Community Website",
     tag: "Website · Frontend",
     summary: "Website for a local mosque.",
     description: "Information pages and daily prayer times for the community.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS"],
     icon: "globe",
+    tech: ["nextjs", "typescript", "tailwind"],
   },
 ];
 

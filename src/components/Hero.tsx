@@ -21,19 +21,12 @@ const item: Variants = {
 export function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
-      {/* Background: dotted grid + two slowly drifting gradient lights */}
+      {/* Background: dotted grid + slowly drifting gradient lights (pure CSS, see globals.css) */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <motion.div
-          className="absolute -top-32 left-1/4 size-[32rem] rounded-full bg-accent/25 blur-3xl"
-          animate={{ x: [0, 80, -40, 0], y: [0, 40, 80, 0] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute right-1/5 -bottom-40 size-[28rem] rounded-full bg-accent-2/25 blur-3xl"
-          animate={{ x: [0, -60, 40, 0], y: [0, -50, -20, 0] }}
-          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        />
+        <div className="light-a absolute -top-40 left-[15%] size-[36rem] rounded-full bg-accent/30 blur-[110px]" />
+        <div className="light-b absolute right-[10%] -bottom-48 size-[32rem] rounded-full bg-accent-2/30 blur-[110px]" />
+        <div className="light-c absolute top-1/3 right-1/3 size-[18rem] rounded-full bg-sky-400/20 blur-[90px]" />
       </div>
 
       <motion.div

@@ -1,20 +1,24 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
-/** Types each phrase, pauses, deletes it, then moves to the next. Shows the first phrase statically if motion is reduced. */
+/**
+ * Shows the first phrase, then deletes it and types the next one, in a loop.
+ * The first render is always the full first phrase, on the server and in the browser,
+ * so hydration matches. With reduced motion it simply stays on the first phrase.
+ */
 export function TypingRoles({ phrases }: { phrases: string[] }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(phrases[0]);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (reduce) return;
     const full = phrases[index];
     let delay = deleting ? 35 : 75;
-    if (!deleting && text === full) delay = 1800;
+    if (!deleting && text === full) delay = 2200;
     if (deleting && text === "") delay = 300;
 
     const timer = setTimeout(() => {
@@ -30,18 +34,15 @@ export function TypingRoles({ phrases }: { phrases: string[] }) {
     return () => clearTimeout(timer);
   }, [text, deleting, index, phrases, reduce]);
 
-  if (reduce) return <span className="text-gradient">{phrases[0]}</span>;
-
   return (
-    <span aria-label={phrases.join(", ")}>
+    <span>
+      <span className="sr-only">{phrases.join(", ")}</span>
       <span aria-hidden="true" className="text-gradient">
         {text}
       </span>
-      <motion.span
+      <span
         aria-hidden="true"
-        className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] rounded-full bg-accent"
-        animate={{ opacity: [1, 0, 1] }}
-        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-[caret_1s_steps(1)_infinite] rounded-full bg-accent"
       />
     </span>
   );
