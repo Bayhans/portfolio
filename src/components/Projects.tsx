@@ -1,14 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, CodeXml, Globe, Keyboard, Truck } from "lucide-react";
+import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import type { MouseEvent } from "react";
 import { clientWork, projects, type Project } from "@/data/content";
 import { ProjectGraph } from "./ProjectGraph";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
-const icons = { book: BookOpen, truck: Truck, code: CodeXml, keyboard: Keyboard, globe: Globe };
+const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
 
 // Moves the card's glow to follow the mouse
 function trackPointer(e: MouseEvent<HTMLElement>) {
@@ -53,6 +53,18 @@ function ProjectCard({ project }: { project: Project }) {
         <p className="mt-2 font-medium text-fg/90">{project.summary}</p>
         <p className="mt-3 flex-1 leading-relaxed text-muted">{project.description}</p>
 
+        {project.url && (
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
+          >
+            Visit the live site
+            <ArrowUpRight className="size-4" />
+          </a>
+        )}
+
         <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
           {project.stack.map((t) => (
             <li key={t} className="rounded-md bg-bg px-2.5 py-1 font-mono text-xs text-muted ring-1 ring-line">
@@ -78,9 +90,9 @@ export function Projects() {
         <ProjectGraph />
       </Reveal>
 
-      <Stagger className="grid gap-6 lg:grid-cols-3">
-        {projects.map((p, i) => (
-          <StaggerItem key={p.name} className={i === 0 ? "lg:col-span-2" : ""}>
+      <Stagger className="grid gap-6 md:grid-cols-2">
+        {projects.map((p) => (
+          <StaggerItem key={p.name}>
             <ProjectCard project={p} />
           </StaggerItem>
         ))}

@@ -11,7 +11,7 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import { motion, useInView } from "framer-motion";
-import { BookOpen, CodeXml, Globe, Keyboard, Truck } from "lucide-react";
+import { BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { projects, site, tech, techCategories, type TechCategory } from "@/data/content";
 
@@ -19,7 +19,7 @@ import { projects, site, tech, techCategories, type TechCategory } from "@/data/
 
 const W = 960;
 const H = 580;
-const icons = { book: BookOpen, truck: Truck, code: CodeXml, keyboard: Keyboard, globe: Globe };
+const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
 
 export const categoryColor: Record<TechCategory, string> = {
   frontend: "var(--accent)",
@@ -108,9 +108,12 @@ const target: Record<string, Point> = (() => {
     const sy = owners.reduce((a, o) => a + Math.sin(toRad(angle.get(o)!)), 0);
     const base = (Math.atan2(sy, sx) * 180) / Math.PI;
     const shared = owners.length > 1;
+    // Big fans alternate between two rows so their labels don't collide
+    const big = !shared && techs.length > 5;
+    const step = shared ? 15 : big ? 12 : 16;
     techs.forEach((t, i) => {
-      const deg = base + (i - (techs.length - 1) / 2) * (shared ? 15 : 16);
-      out[t] = shared ? ellipse(deg, 320, 205) : ellipse(deg, 395, 235);
+      const deg = base + (i - (techs.length - 1) / 2) * step;
+      out[t] = shared ? ellipse(deg, 320, 205) : big && i % 2 ? ellipse(deg, 330, 192) : ellipse(deg, 395, 235);
     });
   }
   return out;

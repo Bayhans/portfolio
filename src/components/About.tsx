@@ -6,7 +6,7 @@ import Image from "next/image";
 import { about, site, skillGroups } from "@/data/content";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
-import { SkillRings } from "./SkillRings";
+import { Strengths } from "./Strengths";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -58,7 +58,7 @@ export function About() {
           </Reveal>
 
           <div className="mt-10">
-            <SkillRings />
+            <Strengths />
           </div>
         </div>
       </div>

@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Languages, Link, Monitor, Network, Plug, Wrench } from "lucide-react";
+import { Eye, Link, Monitor, Network, Plug, Wrench } from "lucide-react";
 import { services } from "@/data/content";
 import { Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
-const icons = { desktop: Monitor, network: Network, plug: Plug, languages: Languages, link: Link, wrench: Wrench };
+const icons = { desktop: Monitor, network: Network, plug: Plug, access: Eye, link: Link, wrench: Wrench };
 
 export function Services() {
   return (

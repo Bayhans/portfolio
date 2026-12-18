@@ -9,7 +9,7 @@ export const site = {
   github: "https://github.com/Bayhans",
   linkedin: "https://www.linkedin.com/in/bayan-alghourani",
   description:
-    "Freelance full-stack developer building web apps, APIs and WordPress platforms with React, TypeScript, .NET and PHP, including multilingual and right-to-left interfaces.",
+    "Freelance full-stack developer building web apps, APIs and WordPress platforms with React, TypeScript, .NET and PHP.",
   shareDescription:
     "Web apps, APIs and WordPress platforms with React, TypeScript, .NET and PHP, built end to end and looked after after launch.",
 };
@@ -18,7 +18,6 @@ export const heroRoles = [
   "Full-Stack Developer",
   "React & TypeScript",
   ".NET & PHP back ends",
-  "Multilingual & RTL interfaces",
 ];
 
 export const heroTagline = "I build clean, reliable products end to end.";
@@ -34,22 +33,38 @@ export const skillGroups = [
   { label: "Languages", items: ["TypeScript", "JavaScript", "C#", "PHP", "SQL", "HTML", "CSS"] },
   {
     label: "Front-End",
-    items: ["React", "Next.js", "Vite", "Tailwind CSS", "SASS", "HTMX", "Twig", "Multilingual & RTL"],
+    items: ["React", "Next.js", "Vite", "Tailwind CSS", "SASS", "HTMX", "Twig"],
   },
   {
     label: "Back-End",
     items: [".NET 8 / ASP.NET Core", "REST APIs", "CQRS & event sourcing", "JWT auth", "Node.js", "WPF", "WordPress", "CorePublish"],
   },
-  { label: "Data", items: ["PostgreSQL", "MySQL / MariaDB", "SQL Server", "Redis", "Firestore"] },
+  { label: "Data", items: ["PostgreSQL", "MySQL", "SQL Server", "Redis", "Firestore"] },
   { label: "Tools & DevOps", items: ["Git", "GitHub", "GitLab", "GitHub Actions", "Docker", "Postman", "Figma"] },
   { label: "Hardware", items: ["ESP32", "OpenSCAD", "3D printing"] },
 ];
 
-export const skillLevels = [
-  { label: "TypeScript / React", value: 95, detail: "Next.js · Vite · Tailwind CSS" },
-  { label: "PHP / MySQL", value: 90, detail: "WordPress · MariaDB · Twig" },
-  { label: "C# / .NET", value: 85, detail: "ASP.NET Core · CQRS · WPF" },
-];
+// Strengths shown next to the photo, each backed by the projects that prove it (slugs from `projects`)
+export const strengths = [
+  {
+    title: "Front-end",
+    icon: "frontend",
+    text: "Fast, accessible interfaces in React, Next.js and TypeScript, styled with Tailwind CSS.",
+    proof: ["abjad", "komplettpizza"],
+  },
+  {
+    title: "Back-end",
+    icon: "backend",
+    text: "APIs and business logic in .NET and PHP, with CQRS, event sourcing, JWT authentication and Redis.",
+    proof: ["logistics"],
+  },
+  {
+    title: "Shipping",
+    icon: "shipping",
+    text: "From first requirements to production: Git, CI with GitHub Actions, Docker, automated tests and clear documentation.",
+    proof: ["logistics", "abjad"],
+  },
+] as const;
 
 // Technologies shown in the project map, grouped by category
 export const techCategories = {
@@ -90,7 +105,9 @@ export type Project = {
   summary: string;
   description: string;
   stack: string[];
-  icon: "book" | "truck" | "code" | "keyboard" | "globe";
+  icon: "book" | "truck" | "keyboard" | "pizza";
+  /** Public link to the live site, if there is one */
+  url?: string;
   /** Keys of `tech`, used to draw the project map */
   tech: string[];
 };
@@ -103,32 +120,21 @@ export const projects: Project[] = [
     status: "In progress",
     summary: "Arabic and Quran learning platform for children.",
     description:
-      "Seven educational letter games, printable handwriting worksheets, a Quran reader with verse-by-verse recitation sync and a memorization tracker, plus a teacher studio for recording pronunciations in the browser. The interface works in Arabic (right-to-left), Norwegian and English.",
+      "Seven educational letter games, printable handwriting worksheets, a Quran reader with verse-by-verse recitation sync and a memorization tracker, plus a teacher studio for recording pronunciations in the browser.",
     stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "PostgreSQL"],
     icon: "book",
     tech: ["react", "typescript", "vite", "tailwind", "postgres"],
   },
   {
-    slug: "logistics-api",
-    name: "Logistics API",
-    tag: "Parcel delivery · Backend",
-    summary: "Backend for a parcel delivery company.",
+    slug: "logistics",
+    name: "Logistics",
+    tag: "Parcel delivery · Full stack",
+    summary: "A complete delivery and logistics system for a parcel delivery company.",
     description:
-      "REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and event sourcing, JWT authentication and Redis. Comes with a WPF admin application with tests and a public website.",
-    stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js"],
+      "A .NET 8 REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and event sourcing, JWT authentication and Redis, with a WPF admin application and a public website. Alongside it, a browser-based delivery management platform in PHP: admin and warehouse pages for staff, a driver view for phones and a private tracking link for every customer. It runs as a WordPress plugin or standalone on any PHP host, with database migrations that apply themselves safely.",
+    stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js", "PHP 8", "MySQL", "WordPress", "Docker"],
     icon: "truck",
-    tech: ["dotnet", "aspnet", "cqrs", "redis", "wpf", "nextjs"],
-  },
-  {
-    slug: "delivery-platform",
-    name: "Delivery Platform",
-    tag: "Delivery management · Full stack",
-    summary: "Browser-based delivery management, no apps to install.",
-    description:
-      "Admin and warehouse pages for staff, a driver view for phones and a private tracking link for every customer. Runs as a WordPress plugin or standalone on any PHP host, with database migrations that apply themselves safely.",
-    stack: ["PHP 8", "MySQL", "WordPress", "Docker"],
-    icon: "code",
-    tech: ["php", "wordpress", "mysql", "docker"],
+    tech: ["dotnet", "aspnet", "cqrs", "redis", "wpf", "nextjs", "php", "wordpress", "mysql", "docker"],
   },
   {
     slug: "bayboard",
@@ -143,14 +149,16 @@ export const projects: Project[] = [
     tech: ["esp32", "openscad", "printing"],
   },
   {
-    slug: "community-website",
-    name: "Community Website",
-    tag: "Website · Frontend",
-    summary: "Website for a local mosque.",
-    description: "Information pages and daily prayer times for the community.",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
-    icon: "globe",
-    tech: ["nextjs", "typescript", "tailwind"],
+    slug: "komplettpizza",
+    name: "KomplettPizza",
+    tag: "Restaurant website · Frontend",
+    summary: "Website for a pizza restaurant.",
+    description:
+      "A full digital menu with more than 80 dishes in 10 categories, each with sizes, prices and allergen labels, plus an image carousel, a contact dialog and mobile-friendly navigation.",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Headless UI"],
+    icon: "pizza",
+    url: "https://komplettpizza.vercel.app/",
+    tech: ["nextjs", "react", "typescript", "tailwind"],
   },
 ];
 
@@ -199,7 +207,7 @@ export const timeline = [
     title: "Freelance Full-Stack Developer",
     org: "Self-employed",
     period: "2024 – Present",
-    text: "Designing, building and running complete products end to end: requirements, architecture, development, testing, deployment and maintenance. Recent work includes a .NET 8 logistics backend with CQRS and event sourcing, a PHP delivery management platform that runs as a WordPress plugin or standalone, and a multilingual React/TypeScript learning platform with right-to-left support. I hold my own work to team standards: version control, CI, automated tests and clear documentation.",
+    text: "Designing, building and running complete products end to end: requirements, architecture, development, testing, deployment and maintenance. Recent work includes a complete logistics system for a parcel delivery company, with a .NET 8 backend built on CQRS and event sourcing and a PHP delivery platform that runs as a WordPress plugin or standalone, plus a React/TypeScript learning platform for children and a restaurant website in Next.js. I hold my own work to team standards: version control, CI, automated tests and clear documentation.",
   },
   {
     kind: "work" as const,
@@ -254,9 +262,9 @@ export const services = {
       text: "Custom WordPress plugins and PHP platforms that do more than a theme can, without forcing you to move hosting or rebuild your site.",
     },
     {
-      title: "Multilingual and Accessible",
-      icon: "languages",
-      text: "Interfaces in several languages, including right-to-left Arabic, built to WCAG accessibility guidelines so everyone can use them.",
+      title: "Accessible Interfaces",
+      icon: "access",
+      text: "Interfaces built to WCAG accessibility guidelines, with keyboard support, clear contrast and forms that work for everyone.",
     },
     {
       title: "Integrations",

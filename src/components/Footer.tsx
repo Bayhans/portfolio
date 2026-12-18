@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted sm:flex-row">
         <p>
-          © {new Date().getFullYear()} {site.name}. Built with Next.js, Tailwind CSS and Framer Motion.
+          © {new Date().getFullYear()} {site.name}.
         </p>
         <div className="flex items-center gap-2">
           <a href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid size-9 place-items-center rounded-full transition-colors hover:text-fg">
