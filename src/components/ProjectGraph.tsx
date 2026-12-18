@@ -14,11 +14,21 @@ import { motion, useInView } from "framer-motion";
 import { BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import {
+  computeLayout,
+  linkSpecs,
+  nodeSpecs,
+  radius,
+  TALL,
+  WIDE,
+  type Kind,
+  type LayoutConfig,
+  type Point,
+} from "./graphLayout";
 
 // An interactive map: me in the middle, my projects around me, and the technologies each one uses.
+// Two shapes of the same map: wide for tablets and up, tall for phones.
 
-const W = 960;
-const H = 580;
 const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
 
 export const categoryColor: Record<TechCategory, string> = {
@@ -28,21 +38,8 @@ export const categoryColor: Record<TechCategory, string> = {
   tools: "#fb7185",
 };
 
-type Kind = "me" | "project" | "tech";
 type GNode = SimulationNodeDatum & { id: string; kind: Kind };
 type GLink = SimulationLinkDatum<GNode>;
-type Point = { x: number; y: number };
-
-const usedTech = [...new Set(projects.flatMap((p) => p.tech))];
-const nodeSpecs: { id: string; kind: Kind }[] = [
-  { id: "me", kind: "me" },
-  ...projects.map((p) => ({ id: p.slug, kind: "project" as const })),
-  ...usedTech.map((t) => ({ id: t, kind: "tech" as const })),
-];
-const linkSpecs: { source: string; target: string }[] = [
-  ...projects.map((p) => ({ source: "me", target: p.slug })),
-  ...projects.flatMap((p) => p.tech.map((t) => ({ source: p.slug, target: t }))),
-];
 
 const neighbours = new Map<string, Set<string>>();
 for (const { source, target } of linkSpecs) {
@@ -52,91 +49,21 @@ for (const { source, target } of linkSpecs) {
   neighbours.get(target)!.add(source);
 }
 
-const radius = (k: Kind) => (k === "me" ? 34 : k === "project" ? 24 : 7);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const collideRadius = (d: GNode) => (d.kind === "tech" ? 30 : d.kind === "project" ? 48 : 52);
 
-const freshNodes = (): GNode[] =>
-  nodeSpecs.map((n) =>
-    n.kind === "me" ? { ...n, x: W / 2, y: H / 2, fx: W / 2, fy: H / 2 } : { ...n, x: target[n.id].x, y: target[n.id].y },
-  );
+const variants: Record<"wide" | "tall", { config: LayoutConfig; home: Record<string, Point> }> = {
+  wide: { config: WIDE, home: computeLayout(WIDE) },
+  tall: { config: TALL, home: computeLayout(TALL) },
+};
 
 const snapshot = (nodes: GNode[]): Record<string, Point> =>
   Object.fromEntries(
     nodes.map((n) => [n.id, { x: Math.round((n.x ?? 0) * 10) / 10, y: Math.round((n.y ?? 0) * 10) / 10 }]),
   );
 
-// Ring order: start with the first project, then always the one sharing the most tech with the last
-const ring = (() => {
-  const left = [...projects];
-  const out = [left.shift()!];
-  while (left.length) {
-    const last = out[out.length - 1];
-    let best = 0;
-    left.forEach((p, i) => {
-      const shared = (q: typeof p) => q.tech.filter((t) => last.tech.includes(t)).length;
-      if (shared(p) > shared(left[best])) best = i;
-    });
-    out.push(left.splice(best, 1)[0]);
-  }
-  return out.map((p) => p.slug);
-})();
-
-// Radial layout: projects on an inner ellipse, each project's own tech fanned out behind it,
-// shared tech (used by several projects) on a middle ellipse between those projects
-const CX = W / 2;
-const CY = H / 2;
-const toRad = (deg: number) => (deg * Math.PI) / 180;
-const ellipse = (deg: number, rx: number, ry: number): Point => ({
-  x: CX + rx * Math.cos(toRad(deg)),
-  y: CY + ry * Math.sin(toRad(deg)),
-});
-
-const target: Record<string, Point> = (() => {
-  const angle = new Map(ring.map((slug, i) => [slug, -90 + (i * 360) / ring.length]));
-  const out: Record<string, Point> = { me: { x: CX, y: CY } };
-  for (const slug of ring) out[slug] = ellipse(angle.get(slug)!, 230, 150);
-
-  const groups = new Map<string, { owners: string[]; techs: string[] }>();
-  for (const t of usedTech) {
-    const owners = ring.filter((slug) => projects.find((p) => p.slug === slug)!.tech.includes(t));
-    const key = owners.join("+");
-    if (!groups.has(key)) groups.set(key, { owners, techs: [] });
-    groups.get(key)!.techs.push(t);
-  }
-  for (const { owners, techs } of groups.values()) {
-    const sx = owners.reduce((a, o) => a + Math.cos(toRad(angle.get(o)!)), 0);
-    const sy = owners.reduce((a, o) => a + Math.sin(toRad(angle.get(o)!)), 0);
-    const base = (Math.atan2(sy, sx) * 180) / Math.PI;
-    const shared = owners.length > 1;
-    // Big fans alternate between two rows so their labels don't collide
-    const big = !shared && techs.length > 5;
-    const step = shared ? 15 : big ? 12 : 16;
-    techs.forEach((t, i) => {
-      const deg = base + (i - (techs.length - 1) / 2) * step;
-      out[t] = shared ? ellipse(deg, 320, 205) : big && i % 2 ? ellipse(deg, 330, 192) : ellipse(deg, 395, 235);
-    });
-  }
-  return out;
-})();
-
-const collideRadius = (d: GNode) => (d.kind === "tech" ? 30 : d.kind === "project" ? 48 : 52);
-
-// One short, deterministic pass that nudges nodes apart where they would touch.
-// The result is identical on the server and in the browser, and becomes each node's "home".
-const home: Record<string, Point> = (() => {
-  const nodes = freshNodes();
-  forceSimulation(nodes)
-    .force("x", forceX<GNode>((d) => target[d.id].x).strength(0.4))
-    .force("y", forceY<GNode>((d) => target[d.id].y).strength(0.4))
-    .force("collide", forceCollide<GNode>(collideRadius))
-    .stop()
-    .tick(300);
-  return snapshot(nodes);
-})();
-const initialLayout = home;
-
 // Used only while dragging: springs pull every node back home, links drag neighbours along a little
-function createSimulation(nodes: GNode[]): Simulation<GNode, GLink> {
+function createSimulation(nodes: GNode[], home: Record<string, Point>, W: number, H: number): Simulation<GNode, GLink> {
   const links: GLink[] = linkSpecs.map((l) => ({ ...l }));
   return forceSimulation(nodes)
     .force(
@@ -155,7 +82,7 @@ function createSimulation(nodes: GNode[]): Simulation<GNode, GLink> {
     .force("collide", forceCollide<GNode>(collideRadius))
     .on("tick", () => {
       for (const n of nodes) {
-        n.x = clamp(n.x ?? 0, 60, W - 60);
+        n.x = clamp(n.x ?? 0, 40, W - 40);
         n.y = clamp(n.y ?? 0, 40, H - 40);
       }
     });
@@ -172,10 +99,13 @@ export function scrollToProject(slug: string) {
   );
 }
 
-export function ProjectGraph() {
+export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }) {
+  const { config, home } = variants[variant];
+  const { W, H } = config;
+  const gradient = `graph-accent-${variant}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const inView = useInView(svgRef, { once: true, margin: "-120px" });
-  const [pos, setPos] = useState(initialLayout);
+  const [pos, setPos] = useState(home);
   const [active, setActive] = useState<string | null>(null);
   const sim = useRef<{ sim: Simulation<GNode, GLink>; byId: Map<string, GNode> } | null>(null);
   const drag = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(null);
@@ -188,8 +118,12 @@ export function ProjectGraph() {
   // The physics only wakes up when someone drags a node
   function ensureSimulation() {
     if (sim.current) return sim.current;
-    const nodes = freshNodes().map((n) => ({ ...n, x: pos[n.id].x, y: pos[n.id].y }));
-    const s = createSimulation(nodes).alpha(0).stop();
+    const nodes: GNode[] = nodeSpecs.map((n) =>
+      n.kind === "me"
+        ? { ...n, x: pos[n.id].x, y: pos[n.id].y, fx: pos[n.id].x, fy: pos[n.id].y }
+        : { ...n, x: pos[n.id].x, y: pos[n.id].y },
+    );
+    const s = createSimulation(nodes, home, W, H).alpha(0).stop();
     s.on("tick.render", () => setPos(snapshot(nodes)));
     sim.current = { sim: s, byId: new Map(nodes.map((n) => [n.id, n])) };
     return sim.current;
@@ -218,8 +152,8 @@ export function ProjectGraph() {
     d.moved = true;
     const { sim: s, byId } = ensureSimulation();
     const node = byId.get(d.id)!;
-    node.fx = clamp(p.x, 60, W - 60);
-    node.fy = clamp(p.y, 45, H - 45);
+    node.fx = clamp(p.x, 40, W - 40);
+    node.fy = clamp(p.y, 40, H - 40);
     s.alphaTarget(0.3).restart();
   }
 
@@ -252,7 +186,7 @@ export function ProjectGraph() {
           onPointerLeave={() => setActive(null)}
         >
           <defs>
-            <linearGradient id="graph-accent" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="var(--accent)" />
               <stop offset="100%" stopColor="var(--accent-2)" />
             </linearGradient>
@@ -272,7 +206,7 @@ export function ProjectGraph() {
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke={fromMe ? "url(#graph-accent)" : t ? categoryColor[t.category] : "var(--border)"}
+                  stroke={fromMe ? `url(#${gradient})` : t ? categoryColor[t.category] : "var(--border)"}
                   strokeWidth={fromMe ? 2 : 1.25}
                   strokeLinecap="round"
                   initial={{ pathLength: 0, opacity: 0 }}
@@ -320,9 +254,9 @@ export function ProjectGraph() {
                 >
                   {kind === "me" && (
                     <>
-                      <circle r={r + 10} fill="url(#graph-accent)" opacity={0.18} className="animate-pulse" />
+                      <circle r={r + 10} fill={`url(#${gradient})`} opacity={0.18} className="animate-pulse" />
                       <motion.circle
-                        fill="url(#graph-accent)"
+                        fill={`url(#${gradient})`}
                         initial={{ r: 0 }}
                         animate={inView ? { r } : {}}
                         transition={{ type: "spring", stiffness: 200, damping: 14 }}
@@ -340,7 +274,7 @@ export function ProjectGraph() {
                       )}
                       <motion.circle
                         fill="var(--bg-elevated)"
-                        stroke="url(#graph-accent)"
+                        stroke={`url(#${gradient})`}
                         strokeWidth={2.5}
                         initial={{ r: 0 }}
                         animate={inView ? { r } : {}}
@@ -376,7 +310,9 @@ export function ProjectGraph() {
         </svg>
       </div>
 
-      <MapLegend hint="Hover to trace a project, drag to rearrange, click to read more" />
+      <MapLegend
+        hint={variant === "wide" ? "Hover to trace a project, drag to rearrange, click to read more" : "Tap a project to read more"}
+      />
     </div>
   );
 }

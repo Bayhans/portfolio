@@ -5,7 +5,6 @@ import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import type { MouseEvent } from "react";
 import { clientWork, projects, type Project } from "@/data/content";
 import { ProjectGraph } from "./ProjectGraph";
-import { ProjectTree } from "./ProjectTree";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -88,12 +87,12 @@ export function Projects() {
       />
 
       <Reveal className="mb-16 rounded-3xl border border-line bg-elevated/40 p-4 sm:p-8">
-        {/* Interactive map on tablets and up, a vertical tree on phones */}
+        {/* The same map in two shapes: wide on tablets and up, tall on phones */}
         <div className="hidden md:block">
-          <ProjectGraph />
+          <ProjectGraph variant="wide" />
         </div>
-        <div className="md:hidden">
-          <ProjectTree />
+        <div className="mx-auto max-w-sm md:hidden">
+          <ProjectGraph variant="tall" />
         </div>
       </Reveal>
 
