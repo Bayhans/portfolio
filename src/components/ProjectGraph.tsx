@@ -90,13 +90,13 @@ const TAU = Math.PI * 2;
 /**
  * Slow floating motion: every point drifts in from a little below and nearer the centre,
  * then keeps gently bobbing on its own rhythm. Returns an offset from the point's position.
- * With reduced motion there is no drift-in and only a very small, very slow sway.
+ * With reduced motion there is no drift-in and the floating is smaller and slower.
  */
 function floatOffset(id: string, kind: Kind, t: number, c: LayoutConfig, home: Point, reduced: boolean): Point {
   const i = order.get(id)!;
   const phase = i * 2.39996; // golden angle, so neighbours never move in step
-  const period = 7 + (i % 5) * 1.1;
-  const amp = (reduced ? 1.2 : c.labels ? 4.5 : 3.5) * (kind === "me" ? 0.5 : 1);
+  const period = (7 + (i % 5) * 1.1) * (reduced ? 1.6 : 1);
+  const amp = (c.labels ? 4.5 : 3.5) * (reduced ? 0.7 : 1) * (kind === "me" ? 0.5 : 1);
   const sway = {
     x: amp * 0.6 * Math.sin((TAU * t) / (period * 1.4) + phase),
     y: amp * Math.sin((TAU * t) / period + phase),
@@ -165,6 +165,11 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
   const reduced = Boolean(useReducedMotion());
   const nodeEls = useRef(new Map<string, SVGGElement>());
   const lineEls = useRef(new Map<string, SVGLineElement>());
+  const pillEl = useRef<SVGGElement>(null);
+  const activeRef = useRef(active);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
   const posRef = useRef(pos);
   useEffect(() => {
     posRef.current = pos;
@@ -184,7 +189,8 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
       for (const { id, kind } of nodeSpecs) {
         const o = id === dragged ? { x: 0, y: 0 } : floatOffset(id, kind, t, c, home[id], reduced);
         offsets.set(id, o);
-        nodeEls.current.get(id)?.setAttribute("transform", `translate(${P[id].x + o.x} ${P[id].y + o.y})`);
+        const el = nodeEls.current.get(id);
+        if (el) el.style.transform = `translate(${P[id].x + o.x}px, ${P[id].y + o.y}px)`;
       }
       for (const { source, target } of linkSpecs) {
         const el = lineEls.current.get(`${source}-${target}`);
@@ -195,6 +201,12 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         el.setAttribute("y1", String(P[source].y + a.y));
         el.setAttribute("x2", String(P[target].x + b.x));
         el.setAttribute("y2", String(P[target].y + b.y));
+      }
+      // the name label on phones follows its point
+      const a = activeRef.current;
+      if (pillEl.current && a) {
+        const o = offsets.get(a)!;
+        pillEl.current.style.transform = `translate(${o.x}px, ${o.y}px)`;
       }
       raf = requestAnimationFrame(frame);
     };
@@ -291,6 +303,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto block w-full select-none"
+        textRendering="geometricPrecision"
         role="group"
         aria-label="Map of my projects, my client work at CoreTrek and the technologies behind them"
         onPointerMove={onMove}
@@ -497,12 +510,14 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
 
         {/* Name of the tapped point (tall map only, where names are hidden) */}
         {!c.labels && active && activeKind !== "me" && (
+          <g ref={pillEl}>
           <NamePill
             text={labelOf(active, activeKind!) + (targetElement(active) ? "  ›" : "")}
             at={pos[active]}
             r={c.r[activeKind!]}
             W={W}
           />
+          </g>
         )}
       </svg>
 

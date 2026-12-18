@@ -21,12 +21,11 @@ const item: Variants = {
 export function Hero() {
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
-      {/* Background: dotted grid + slowly drifting gradient lights (pure CSS, see globals.css) */}
+      {/* Background: dotted grid + two slowly floating gradient lights (pure CSS, see globals.css) */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div className="light-a absolute -top-40 left-[15%] size-[36rem] rounded-full bg-accent/30 blur-[110px]" />
-        <div className="light-b absolute right-[10%] -bottom-48 size-[32rem] rounded-full bg-accent-2/30 blur-[110px]" />
-        <div className="light-c absolute top-1/3 right-1/3 size-[18rem] rounded-full bg-sky-400/20 blur-[90px]" />
+        <div className="light-a absolute -top-24 -left-16 size-[22rem] rounded-full bg-accent/30 blur-[80px] will-change-transform sm:-top-40 sm:left-[10%] sm:size-[36rem] sm:blur-[110px]" />
+        <div className="light-b absolute -right-16 -bottom-24 size-[20rem] rounded-full bg-accent-2/30 blur-[80px] will-change-transform sm:right-[8%] sm:-bottom-48 sm:size-[34rem] sm:blur-[110px]" />
       </div>
 
       <motion.div
@@ -47,7 +46,7 @@ export function Hero() {
           Hi, I&apos;m {site.firstName}.
         </motion.h1>
 
-        <motion.p variants={item} className="mt-3 min-h-[1.3em] text-2xl font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
+        <motion.p variants={item} className="mt-3 min-h-[1.3em] text-[clamp(1.25rem,6.4vw,1.5rem)] font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
           <TypingRoles phrases={heroRoles} />
         </motion.p>
 

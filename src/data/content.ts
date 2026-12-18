@@ -50,7 +50,7 @@ export const strengths = [
     title: "Front-end",
     icon: "frontend",
     text: "Fast, accessible interfaces in React, Next.js and TypeScript, styled with Tailwind CSS.",
-    proof: ["abjad", "komplettpizza"],
+    proof: ["abjad", "restaurants"],
   },
   {
     title: "Back-end",
@@ -154,12 +154,12 @@ export const projects: Project[] = [
     tech: ["esp32", "stm32", "espidf", "nfc", "openscad", "printing"],
   },
   {
-    slug: "komplettpizza",
-    name: "KomplettPizza",
-    tag: "Restaurant website · Frontend",
-    summary: "Website for a pizza restaurant.",
+    slug: "restaurants",
+    name: "Restaurants",
+    tag: "Restaurant websites · Frontend",
+    summary: "Websites for local restaurants.",
     description:
-      "A full digital menu with more than 80 dishes in 10 categories, each with sizes, prices and allergen labels, plus an image carousel, a contact dialog and mobile-friendly navigation.",
+      "Fast, mobile-friendly websites that put the menu first: every dish with sizes, prices and allergen labels, photo carousels, easy contact and simple navigation on any phone. The live example is a pizza restaurant with more than 80 dishes in 10 categories.",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Headless UI"],
     icon: "pizza",
     url: "https://komplettpizza.vercel.app/",
@@ -238,7 +238,7 @@ export const timeline = [
     title: "Freelance Full-Stack Developer",
     org: "Self-employed",
     period: "2024 – Present",
-    text: "Designing, building and running complete products end to end: requirements, architecture, development, testing, deployment and maintenance. Recent work includes a complete logistics system for a parcel delivery company, with a .NET 8 backend built on CQRS and event sourcing and a PHP delivery platform that runs as a WordPress plugin or standalone, plus a React/TypeScript learning platform for children and a restaurant website in Next.js. I hold my own work to team standards: version control, CI, automated tests and clear documentation.",
+    text: "Designing, building and running complete products end to end: requirements, architecture, development, testing, deployment and maintenance. Recent work includes a complete logistics system for a parcel delivery company, with a .NET 8 backend built on CQRS and event sourcing and a PHP delivery platform that runs as a WordPress plugin or standalone, plus a React/TypeScript learning platform for children and restaurant websites in Next.js. I hold my own work to team standards: version control, CI, automated tests and clear documentation.",
   },
   {
     kind: "work" as const,

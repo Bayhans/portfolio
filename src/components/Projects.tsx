@@ -60,7 +60,7 @@ function ProjectCard({ project }: { project: Project }) {
             rel="noreferrer"
             className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
           >
-            Visit the live site
+            See a live example
             <ArrowUpRight className="size-4" />
           </a>
         )}

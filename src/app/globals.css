@@ -85,77 +85,57 @@ body {
   }
 }
 
-/* Hero background lights: drift slowly for most visitors... */
-@keyframes drift-a {
+/* Hero background lights: two soft glows that float slowly around the hero */
+@keyframes float-a {
   0%,
   100% {
     transform: translate(0, 0) scale(1);
   }
-  33% {
-    transform: translate(14vw, 8vh) scale(1.15);
+  25% {
+    transform: translate(18%, 12%) scale(1.08);
   }
-  66% {
-    transform: translate(-6vw, 16vh) scale(0.9);
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  40% {
-    transform: translate(-12vw, -10vh) scale(1.2);
+  50% {
+    transform: translate(32%, 30%) scale(0.95);
   }
   75% {
-    transform: translate(6vw, -4vh) scale(0.9);
+    transform: translate(8%, 34%) scale(1.05);
   }
 }
 
-@keyframes drift-c {
+@keyframes float-b {
   0%,
   100% {
-    transform: translate(0, 0);
+    transform: translate(0, 0) scale(1);
   }
-  50% {
-    transform: translate(10vw, -12vh);
+  30% {
+    transform: translate(-22%, -16%) scale(1.1);
   }
-}
-
-/* ...and only glow softly in place for visitors who asked for reduced motion */
-@keyframes glow {
-  0%,
-  100% {
-    opacity: 0.45;
+  60% {
+    transform: translate(-34%, -4%) scale(0.95);
   }
-  50% {
-    opacity: 1;
+  80% {
+    transform: translate(-10%, -24%) scale(1.04);
   }
 }
 
 .light-a {
-  animation: drift-a 18s ease-in-out infinite;
+  animation: float-a 26s ease-in-out infinite;
 }
 .light-b {
-  animation: drift-b 22s ease-in-out infinite;
-}
-.light-c {
-  animation: drift-c 16s ease-in-out infinite;
+  animation: float-b 30s ease-in-out infinite;
+  animation-delay: -8s;
 }
 
+/* Visitors who asked for reduced motion still get the floating, only slower */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .light-a,
-  .light-b,
-  .light-c {
-    animation: glow 6s ease-in-out infinite;
+  .light-a {
+    animation-duration: 44s;
   }
   .light-b {
-    animation-delay: -2s;
-  }
-  .light-c {
-    animation-delay: -4s;
+    animation-duration: 50s;
   }
 }
+
