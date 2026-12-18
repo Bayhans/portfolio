@@ -160,7 +160,6 @@
    	<div class="row button-section">
 		<div class="col-twelve">
 			<a href="#contact" title="Hire Me" class="button stroke smoothscroll">Hire Me</a>
-			<a href="./images/cv-en.pdf" title="Download CV" class="button button-primary" download>Download CV</a>
 		</div>   		
 	</div>
 
@@ -176,7 +175,7 @@
 			<div class="col-twelve">
 
 				<h5>Projects</h5>
-				<h1>Some Of My Previous projects.</h1>
+				<h1>What I'm Building, And What I've Built.</h1>
 
 			</div>   		
 		</div>
@@ -184,7 +183,114 @@
 		<div class="row resume-timeline">
 			<div class="col-twelve">
 				<div class="timeline-wrap">
-				
+
+					<div class="timeline-block">
+
+						<div class="timeline-ico">
+							<i class="fa fa-book"></i>
+						</div>
+
+						<div class="timeline-header">
+							<h3>Abjad</h3>
+							<p>Own project · In progress</p>
+						</div>
+
+						<div class="timeline-content">
+							<h4>Arabic and Quran learning platform for children.</h4>
+							<p>Seven educational letter games, printable handwriting worksheets, a Quran reader with
+								verse-by-verse recitation sync and a memorization tracker, plus a teacher studio for recording
+								pronunciations in the browser. The interface works in Arabic (right-to-left), Norwegian and English.<br>
+								<strong>React 19 · TypeScript · Vite · Tailwind CSS · PostgreSQL</strong>
+							</p>
+						</div>
+
+					</div>
+
+					<div class="timeline-block">
+
+						<div class="timeline-ico">
+							<i class="fa fa-truck"></i>
+						</div>
+
+						<div class="timeline-header">
+							<h3>Logistics API</h3>
+							<p>Parcel delivery · Backend</p>
+						</div>
+
+						<div class="timeline-content">
+							<h4>Backend for a parcel delivery company.</h4>
+							<p>REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and
+								event sourcing, JWT authentication and Redis. Comes with a WPF admin application with tests
+								and a public website.<br>
+								<strong>.NET 8 · ASP.NET Core · CQRS · Event sourcing · Redis · WPF · Next.js</strong>
+							</p>
+						</div>
+
+					</div>
+
+					<div class="timeline-block">
+
+						<div class="timeline-ico">
+							<i class="fa fa-code"></i>
+						</div>
+
+						<div class="timeline-header">
+							<h3>Delivery Platform</h3>
+							<p>Delivery management · Full stack</p>
+						</div>
+
+						<div class="timeline-content">
+							<h4>Browser-based delivery management, no apps to install.</h4>
+							<p>Admin and warehouse pages for staff, a driver view for phones and a private tracking link for
+								every customer. Runs as a WordPress plugin or standalone on any PHP host, with database
+								migrations that apply themselves safely.<br>
+								<strong>PHP 8 · MySQL · WordPress · Docker</strong>
+							</p>
+						</div>
+
+					</div>
+
+					<div class="timeline-block">
+
+						<div class="timeline-ico">
+							<i class="fa fa-keyboard-o"></i>
+						</div>
+
+						<div class="timeline-header">
+							<h3>BayBoard</h3>
+							<p>Own project · Hardware</p>
+						</div>
+
+						<div class="timeline-content">
+							<h4>A split smart keyboard, designed and printed from scratch.</h4>
+							<p>58 hot-swap keys with ceramic keycaps and per-key RGB, a trackball, scroll wheel and knob,
+								two displays, NFC and a built-in power bank. Configurable on the keyboard itself, no computer needed.<br>
+								<strong>ESP32-S3 / C6 · OpenSCAD · 3D printing</strong>
+							</p>
+						</div>
+
+					</div>
+
+					<div class="timeline-block">
+
+						<div class="timeline-ico">
+							<i class="fa fa-globe"></i>
+						</div>
+
+						<div class="timeline-header">
+							<h3>Community Website</h3>
+							<p>Website · Frontend</p>
+						</div>
+
+						<div class="timeline-content">
+							<h4>Website for a local mosque.</h4>
+							<p>Information pages and daily prayer times for the community.<br>
+								<strong>Next.js · TypeScript · Tailwind CSS</strong>
+							</p>
+						</div>
+
+					</div>
+
 					<div class="timeline-block">
 
 						<div class="timeline-ico">
@@ -710,43 +816,9 @@
 
    		<div class="col-twelve">
 
-            <form name="contactForm" id="contactForm" method="post" action="">
-      			<fieldset>
-
-                  <div class="form-field">
- 						   <input name="contactName" type="text" id="contactName" placeholder="Name" value="" minlength="2" required="">
-                  </div>
-                  <div class="form-field">
-	      			   <input name="contactEmail" type="email" id="contactEmail" placeholder="Email" value="" required="">
-	               </div>
-                  <div class="form-field">
-	     				   <input name="contactSubject" type="text" id="contactSubject" placeholder="Subject" value="">
-	               </div>                       
-                  <div class="form-field">
-	                 	<textarea name="contactMessage" id="contactMessage" placeholder="message" rows="10" cols="50" required=""></textarea>
-	               </div>                      
-                 <div class="form-field">
-					<button class="submitform">Submit</button>
-
-					<div id="submit-loader">
-                        <div class="text-loader">Sending...</div>                             
-       				      <div class="s-loader">
-							<div class="bounce1"></div>
-							<div class="bounce2"></div>
-							<div class="bounce3"></div>
-						</div>
-					</div>
-
-				</div>
-
-      			</fieldset>
-      		</form>
-
-            <div id="message-warning">            	
-            </div>            
-      		<div id="message-success">
-               <i class="fa fa-check"></i>Your message was sent, thank you!<br>
-      		</div>
+            <p style="text-align: center;">
+               <a href="mailto:contact.bayan.alg@gmail.com" class="button button-primary">Email Me</a>
+            </p>
 
          </div> 
    		
@@ -754,7 +826,7 @@
 
    	<div class="row contact-info">
 
-   		<div class="col-six tab-full" onclick="window.location='http://contact.bayan.alg@gmail.com';">
+   		<div class="col-twelve tab-full">
 
    			<div class="icon">
    				<i class="icon-mail"></i>
@@ -762,22 +834,10 @@
 
    			<h5>Email Me At</h5>
 
-   			<p>contact.bayan.alg@gmail.com</p>
+   			<p><a href="mailto:contact.bayan.alg@gmail.com">contact.bayan.alg@gmail.com</a></p>
 
    		</div>
 
-   		<div class="col-six tab-full" onclick="window.location='mailto:contact.bayan.alg@gmail.com';">
-
-   			<div class="icon">
-   				<i class="icon-phone"></i>
-   			</div>
-
-   			<h5>Call Me At</h5>
-
-   			<p></p>
-
-   		</div>
-   		
    	</div>
 		
 	</section>
