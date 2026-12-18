@@ -95,8 +95,6 @@ export const tech: Record<string, { label: string; category: TechCategory }> = {
   esp32: { label: "ESP32", category: "tools" },
   openscad: { label: "OpenSCAD", category: "tools" },
   printing: { label: "3D printing", category: "tools" },
-  corepublish: { label: "CorePublish", category: "backend" },
-  twig: { label: "Twig", category: "frontend" },
 };
 
 export type Project = {
@@ -164,12 +162,6 @@ export const projects: Project[] = [
   },
 ];
 
-/** My time at CoreTrek, shown on the project map with the client projects below */
-export const coretrek = {
-  slug: "coretrek",
-  name: "CoreTrek",
-  tech: ["corepublish", "php", "twig"],
-};
 
 export const clientWork: {
   slug: string;

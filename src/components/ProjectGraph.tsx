@@ -12,8 +12,8 @@ import {
 } from "d3-force";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { clientWork, coretrek, projects, site, tech, techCategories, type TechCategory } from "@/data/content";
-import { hubIcons, SvgIcon, techIcon, workIcons } from "./graphIcons";
+import { projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import { hubIcons, SvgIcon, techIcon } from "./graphIcons";
 import {
   computeLayout,
   labelOf,
@@ -28,7 +28,7 @@ import {
   type Point,
 } from "./graphLayout";
 
-// An interactive map: me in the middle, my projects and CoreTrek around me, and what each one is built with.
+// An interactive map: me in the middle, my projects around me, and what each one is built with.
 // Two shapes of the same map: wide (with names) for tablets and up, tall (icons, names on tap) for phones.
 
 export const categoryColor: Record<TechCategory, string> = {
@@ -52,17 +52,12 @@ for (const { source, target } of linkSpecs) {
   neighbours.get(target)!.add(source);
 }
 
-const hubIcon = (slug: string) =>
-  slug === coretrek.slug ? hubIcons.briefcase : hubIcons[projects.find((p) => p.slug === slug)!.icon];
-const workIcon = (slug: string) => workIcons[clientWork.find((w) => w.slug === slug)!.icon];
+const hubIcon = (slug: string) => hubIcons[projects.find((p) => p.slug === slug)!.icon];
 const hasStatus = (slug: string) => Boolean(projects.find((p) => p.slug === slug)?.status);
 
-/** The page element a point opens: its project card, or the client work list for CoreTrek */
+/** The page element a point opens: its project card */
 function targetElement(id: string): string | null {
-  const kind = kindOf.get(id);
-  if (kind === "work") return `work-${id}`;
-  if (kind === "project") return id === coretrek.slug ? "client-work" : `project-${id}`;
-  return null;
+  return kindOf.get(id) === "project" ? `project-${id}` : null;
 }
 
 export function scrollToTarget(elementId: string) {
@@ -94,7 +89,7 @@ function createSimulation(nodes: GNode[], home: Record<string, Point>, c: Layout
   const links: GLink[] = linkSpecs.map((l) => ({ ...l }));
   const margin = c.labels ? 40 : 20;
   const collide = (d: GNode) =>
-    c.labels ? (d.kind === "tech" ? 30 : d.kind === "work" ? 34 : c.r[d.kind] + 24) : c.r[d.kind] + 6;
+    c.labels ? (d.kind === "tech" ? 30 : c.r[d.kind] + 24) : c.r[d.kind] + 6;
   return forceSimulation(nodes)
     .force(
       "link",
@@ -219,7 +214,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto block w-full select-none"
         role="group"
-        aria-label="Map of my projects, my client work at CoreTrek and the technologies behind them"
+        aria-label="Map of my projects and the technologies behind them"
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
@@ -351,30 +346,6 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                   </>
                 )}
 
-                {kind === "work" && (
-                  <>
-                    <motion.circle
-                      fill="var(--bg-elevated)"
-                      stroke="var(--muted)"
-                      strokeWidth={1.5}
-                      initial={{ r: 0 }}
-                      animate={inView ? { r } : {}}
-                      transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
-                    />
-                    <SvgIcon icon={workIcon(id)} size={c.labels ? 13 : 16} className="pointer-events-none text-muted" />
-                    {c.labels && (
-                      <text
-                        y={r + 15}
-                        textAnchor="middle"
-                        className="pointer-events-none fill-muted"
-                        style={{ fontSize: TECH_FONT }}
-                      >
-                        {labelOf(id, kind)}
-                      </text>
-                    )}
-                  </>
-                )}
-
                 {t &&
                   (c.labels ? (
                     <>
@@ -466,10 +437,6 @@ export function MapLegend({ hint }: { hint: string }) {
           {techCategories[cat]}
         </span>
       ))}
-      <span className="inline-flex items-center gap-2">
-        <span className="size-2.5 rounded-full border border-muted" />
-        Client work at CoreTrek
-      </span>
       <span className="basis-full text-center text-xs">{hint}</span>
     </div>
   );

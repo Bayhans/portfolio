@@ -3,19 +3,12 @@ import {
   AppWindow,
   BookOpen,
   Braces,
-  Briefcase,
-  Eye,
-  IdCard,
   Keyboard,
-  Newspaper,
   Pizza,
-  Plug,
   Printer,
   Server,
-  Ship,
   Split,
   Truck,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -56,8 +49,6 @@ const techIcons: Record<string, Brand | LucideIcon> = {
   esp32: siEspressif,
   openscad: siOpenscad,
   printing: Printer,
-  corepublish: Newspaper,
-  twig: Braces,
 };
 
 export const hubIcons: Record<string, LucideIcon> = {
@@ -65,10 +56,7 @@ export const hubIcons: Record<string, LucideIcon> = {
   truck: Truck,
   keyboard: Keyboard,
   pizza: Pizza,
-  briefcase: Briefcase,
 };
-
-export const workIcons: Record<string, LucideIcon> = { users: Users, card: IdCard, plug: Plug, ship: Ship, eye: Eye };
 
 /** Draws an icon centred on (0, 0) inside an SVG, `size` units wide */
 export function SvgIcon({ icon, size, className }: { icon: Brand | LucideIcon; size: number; className?: string }) {
