@@ -3,14 +3,21 @@ import {
   AppWindow,
   BookOpen,
   Braces,
+  Briefcase,
   Cpu,
+  Eye,
+  IdCard,
   Keyboard,
+  Newspaper,
   Nfc,
   Pizza,
+  Plug,
   Printer,
   Server,
+  Ship,
   Split,
   Truck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -49,11 +56,12 @@ const techIcons: Record<string, Brand | LucideIcon> = {
   mysql: siMysql,
   redis: siRedis,
   docker: siDocker,
-  esp32s3: siEspressif,
-  esp32c6: siEspressif,
+  esp32: siEspressif,
   stm32: siStmicroelectronics,
   espidf: Cpu,
   nfc: Nfc,
+  corepublish: Newspaper,
+  twig: Braces,
   openscad: siOpenscad,
   printing: Printer,
 };
@@ -63,7 +71,11 @@ export const hubIcons: Record<string, LucideIcon> = {
   truck: Truck,
   keyboard: Keyboard,
   pizza: Pizza,
+  briefcase: Briefcase,
 };
+
+/** Draws an icon centred on (0, 0) inside an SVG, `size` units wide */
+export const workIcons: Record<string, LucideIcon> = { users: Users, card: IdCard, plug: Plug, ship: Ship, eye: Eye };
 
 /** Draws an icon centred on (0, 0) inside an SVG, `size` units wide */
 export function SvgIcon({ icon, size, className }: { icon: Brand | LucideIcon; size: number; className?: string }) {

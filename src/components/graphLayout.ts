@@ -1,7 +1,7 @@
 // Layout for the project map. Pure and deterministic, so the server and the browser compute the same positions.
-import { projects, tech } from "@/data/content";
+import { clientWork, coretrek, projects, tech } from "@/data/content";
 
-export type Kind = "me" | "project" | "tech";
+export type Kind = "me" | "project" | "work" | "tech";
 export type Point = { x: number; y: number };
 type Ellipse = [rx: number, ry: number];
 
@@ -27,31 +27,31 @@ export type LayoutConfig = {
   local?: { near: number; far: number; sharedDist: number };
 };
 
-/** Tablets and up: names under every point; Logistics (most points) on the right, BayBoard at the bottom */
+/** Tablets and up: names under every point; Logistics (most points) on the right, CoreTrek at the bottom */
 export const WIDE: LayoutConfig = {
   W: 960,
-  H: 620,
+  H: 680,
   labels: true,
-  r: { me: 34, project: 24, tech: 7 },
-  angles: [180, -90, 0, 90],
-  project: [230, 165],
-  tech: [410, 275],
-  shared: [330, 225],
-  inner: [335, 205],
+  r: { me: 34, project: 24, work: 12, tech: 7 },
+  angles: [-150, -80, -5, 75, 170],
+  project: [235, 170],
+  tech: [415, 295],
+  shared: [330, 245],
+  inner: [340, 230],
   step: 16,
   bigStep: 12,
   sharedStep: 15,
 };
 
 /** Phones: the same map, tall and narrow, icons only (names appear on tap).
- *  Logistics on top, BayBoard lower left, KomplettPizza and Abjad on the right. */
+ *  Logistics on top, CoreTrek at the bottom, BayBoard left, KomplettPizza and Abjad right. */
 export const TALL: LayoutConfig = {
   W: 340,
-  H: 720,
+  H: 800,
   labels: false,
-  r: { me: 30, project: 22, tech: 14 },
-  angles: [60, 0, -90, 150],
-  project: [100, 190],
+  r: { me: 30, project: 22, work: 15, tech: 14 },
+  angles: [15, -40, -90, 80, 160],
+  project: [100, 205],
   tech: [0, 0],
   shared: [0, 0],
   inner: [0, 0],
@@ -61,15 +61,17 @@ export const TALL: LayoutConfig = {
   local: { near: 85, far: 135, sharedDist: 135 },
 };
 
-/** Hubs are the points around me: my projects */
+/** Hubs are the points around me: my projects plus CoreTrek */
 export const hubs: { slug: string; name: string; tech: string[]; children: string[] }[] = [
   ...projects.map((p) => ({ slug: p.slug, name: p.name, tech: p.tech, children: [] })),
+  { slug: coretrek.slug, name: coretrek.name, tech: coretrek.tech, children: clientWork.map((w) => w.slug) },
 ];
 
 export const usedTech = [...new Set(hubs.flatMap((h) => h.tech))];
 export const nodeSpecs: { id: string; kind: Kind }[] = [
   { id: "me", kind: "me" },
   ...hubs.map((h) => ({ id: h.slug, kind: "project" as const })),
+  ...clientWork.map((w) => ({ id: w.slug, kind: "work" as const })),
   ...usedTech.map((t) => ({ id: t, kind: "tech" as const })),
 ];
 export const linkSpecs: { source: string; target: string }[] = [
@@ -84,6 +86,7 @@ export const TECH_FONT = 12;
 export function labelOf(id: string, kind: Kind): string {
   if (kind === "me") return "";
   if (kind === "project") return hubs.find((h) => h.slug === id)!.name;
+  if (kind === "work") return clientWork.find((w) => w.slug === id)!.name;
   return tech[id].label;
 }
 

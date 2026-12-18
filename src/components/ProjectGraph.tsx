@@ -10,10 +10,10 @@ import {
   type SimulationLinkDatum,
   type SimulationNodeDatum,
 } from "d3-force";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { projects, site, tech, techCategories, type TechCategory } from "@/data/content";
-import { hubIcons, SvgIcon, techIcon } from "./graphIcons";
+import { clientWork, coretrek, projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import { hubIcons, SvgIcon, techIcon, workIcons } from "./graphIcons";
 import {
   computeLayout,
   labelOf,
@@ -28,7 +28,7 @@ import {
   type Point,
 } from "./graphLayout";
 
-// An interactive map: me in the middle, my projects around me, and what each one is built with.
+// An interactive map: me in the middle, my projects and CoreTrek around me, and what each one is built with.
 // Two shapes of the same map: wide (with names) for tablets and up, tall (icons, names on tap) for phones.
 
 export const categoryColor: Record<TechCategory, string> = {
@@ -52,12 +52,17 @@ for (const { source, target } of linkSpecs) {
   neighbours.get(target)!.add(source);
 }
 
-const hubIcon = (slug: string) => hubIcons[projects.find((p) => p.slug === slug)!.icon];
+const hubIcon = (slug: string) =>
+  slug === coretrek.slug ? hubIcons.briefcase : hubIcons[projects.find((p) => p.slug === slug)!.icon];
+const workIcon = (slug: string) => workIcons[clientWork.find((w) => w.slug === slug)!.icon];
 const hasStatus = (slug: string) => Boolean(projects.find((p) => p.slug === slug)?.status);
 
-/** The page element a point opens: its project card */
+/** The page element a point opens: its project card, or the client work list for CoreTrek */
 function targetElement(id: string): string | null {
-  return kindOf.get(id) === "project" ? `project-${id}` : null;
+  const kind = kindOf.get(id);
+  if (kind === "work") return `work-${id}`;
+  if (kind === "project") return id === coretrek.slug ? "client-work" : `project-${id}`;
+  return null;
 }
 
 export function scrollToTarget(elementId: string) {
@@ -74,6 +79,40 @@ export function scrollToTarget(elementId: string) {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/** When each point starts to appear (seconds after the map scrolls into view) */
+function appearDelay(id: string, kind: Kind) {
+  return kind === "me" ? 0 : kind === "project" ? 0.25 + order.get(id)! * 0.08 : 0.7 + order.get(id)! * 0.02;
+}
+
+const ENTRANCE = 2.2; // seconds each point takes to drift into place
+const TAU = Math.PI * 2;
+
+/**
+ * Slow floating motion: every point drifts in from a little below and nearer the centre,
+ * then keeps gently bobbing on its own rhythm. Returns an offset from the point's position.
+ * With reduced motion there is no drift-in and only a very small, very slow sway.
+ */
+function floatOffset(id: string, kind: Kind, t: number, c: LayoutConfig, home: Point, reduced: boolean): Point {
+  const i = order.get(id)!;
+  const phase = i * 2.39996; // golden angle, so neighbours never move in step
+  const period = 7 + (i % 5) * 1.1;
+  const amp = (reduced ? 1.2 : c.labels ? 4.5 : 3.5) * (kind === "me" ? 0.5 : 1);
+  const sway = {
+    x: amp * 0.6 * Math.sin((TAU * t) / (period * 1.4) + phase),
+    y: amp * Math.sin((TAU * t) / period + phase),
+  };
+  if (reduced) return sway;
+  const f = clamp((t - appearDelay(id, kind)) / ENTRANCE, 0, 1);
+  const e = 1 - Math.pow(1 - f, 3); // ease out
+  const cx = c.W / 2;
+  const cy = c.H / 2;
+  const away = 1 - e;
+  return {
+    x: away * (cx - home.x) * 0.3 + e * sway.x,
+    y: away * ((cy - home.y) * 0.3 + 26) + e * sway.y,
+  };
+}
+
 const variants: Record<"wide" | "tall", { config: LayoutConfig; home: Record<string, Point> }> = {
   wide: { config: WIDE, home: computeLayout(WIDE) },
   tall: { config: TALL, home: computeLayout(TALL) },
@@ -89,7 +128,7 @@ function createSimulation(nodes: GNode[], home: Record<string, Point>, c: Layout
   const links: GLink[] = linkSpecs.map((l) => ({ ...l }));
   const margin = c.labels ? 40 : 20;
   const collide = (d: GNode) =>
-    c.labels ? (d.kind === "tech" ? 30 : c.r[d.kind] + 24) : c.r[d.kind] + 6;
+    c.labels ? (d.kind === "tech" ? 30 : d.kind === "work" ? 34 : c.r[d.kind] + 24) : c.r[d.kind] + 6;
   return forceSimulation(nodes)
     .force(
       "link",
@@ -123,6 +162,45 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
   const [active, setActive] = useState<string | null>(null);
   const sim = useRef<{ sim: Simulation<GNode, GLink>; byId: Map<string, GNode> } | null>(null);
   const drag = useRef<{ id: string; startX: number; startY: number; moved: boolean; touch: boolean } | null>(null);
+  const reduced = Boolean(useReducedMotion());
+  const nodeEls = useRef(new Map<string, SVGGElement>());
+  const lineEls = useRef(new Map<string, SVGLineElement>());
+  const posRef = useRef(pos);
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+
+  // Floating: moves the points (and the lines between them) straight in the DOM every frame,
+  // so React doesn't re-render the whole map 60 times a second
+  useEffect(() => {
+    if (!inView) return;
+    let raf = 0;
+    const start = performance.now();
+    const offsets = new Map<string, Point>();
+    const frame = (now: number) => {
+      const t = (now - start) / 1000;
+      const P = posRef.current;
+      const dragged = drag.current?.moved ? drag.current.id : null;
+      for (const { id, kind } of nodeSpecs) {
+        const o = id === dragged ? { x: 0, y: 0 } : floatOffset(id, kind, t, c, home[id], reduced);
+        offsets.set(id, o);
+        nodeEls.current.get(id)?.setAttribute("transform", `translate(${P[id].x + o.x} ${P[id].y + o.y})`);
+      }
+      for (const { source, target } of linkSpecs) {
+        const el = lineEls.current.get(`${source}-${target}`);
+        if (!el) continue;
+        const a = offsets.get(source)!;
+        const b = offsets.get(target)!;
+        el.setAttribute("x1", String(P[source].x + a.x));
+        el.setAttribute("y1", String(P[source].y + a.y));
+        el.setAttribute("x2", String(P[target].x + b.x));
+        el.setAttribute("y2", String(P[target].y + b.y));
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduced, c, home]);
 
   // Touching a point drags it instead of scrolling the page; touching empty space still scrolls
   useEffect(() => {
@@ -214,7 +292,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto block w-full select-none"
         role="group"
-        aria-label="Map of my projects and the technologies behind them"
+        aria-label="Map of my projects, my client work at CoreTrek and the technologies behind them"
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
@@ -242,6 +320,10 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
             return (
               <g key={`${source}-${target}`} style={{ opacity: linkDim(source, target), transition: "opacity 0.25s" }}>
                 <motion.line
+                  ref={(el) => {
+                    if (el) lineEls.current.set(`${source}-${target}`, el);
+                    else lineEls.current.delete(`${source}-${target}`);
+                  }}
                   x1={a.x}
                   y1={a.y}
                   x2={b.x}
@@ -251,7 +333,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                   strokeLinecap="round"
                   initial={{ pathLength: 0, opacity: 0 }}
                   animate={inView ? { pathLength: 1, opacity: fromMe ? 0.7 : 0.45 } : {}}
-                  transition={{ duration: 0.9, delay: (fromMe ? 0.1 : 0.6) + i * 0.012 }}
+                  transition={{ duration: 1.6, delay: (fromMe ? 0.1 : 0.6) + i * 0.015 }}
                 />
               </g>
             );
@@ -264,13 +346,16 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
           const r = c.r[kind];
           const t = kind === "tech" ? tech[id] : null;
           const opens = targetElement(id) !== null;
-          const delay =
-            kind === "me" ? 0 : kind === "project" ? 0.25 + order.get(id)! * 0.08 : 0.7 + order.get(id)! * 0.02;
+          const delay = appearDelay(id, kind);
 
           return (
             <g
               key={id}
               data-node={id}
+              ref={(el) => {
+                if (el) nodeEls.current.set(id, el);
+                else nodeEls.current.delete(id);
+              }}
               transform={`translate(${p.x} ${p.y})`}
               style={{
                 opacity: dim(id),
@@ -297,7 +382,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                 }
               }}
             >
-              <motion.g initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ duration: 0.5, delay }}>
+              <motion.g initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ duration: 1.2, delay }}>
                 {/* bigger invisible hit area, easier to grab with a finger */}
                 <circle r={Math.max(r + 6, 20)} fill="transparent" />
 
@@ -341,6 +426,30 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                         textAnchor="middle"
                         className="pointer-events-none fill-fg font-semibold"
                         style={{ fontSize: PROJECT_FONT }}
+                      >
+                        {labelOf(id, kind)}
+                      </text>
+                    )}
+                  </>
+                )}
+
+                {kind === "work" && (
+                  <>
+                    <motion.circle
+                      fill="var(--bg-elevated)"
+                      stroke="var(--muted)"
+                      strokeWidth={1.5}
+                      initial={{ r: 0 }}
+                      animate={inView ? { r } : {}}
+                      transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
+                    />
+                    <SvgIcon icon={workIcon(id)} size={c.labels ? 13 : 16} className="pointer-events-none text-muted" />
+                    {c.labels && (
+                      <text
+                        y={r + 15}
+                        textAnchor="middle"
+                        className="pointer-events-none fill-muted"
+                        style={{ fontSize: TECH_FONT }}
                       >
                         {labelOf(id, kind)}
                       </text>
@@ -439,6 +548,10 @@ export function MapLegend({ hint }: { hint: string }) {
           {techCategories[cat]}
         </span>
       ))}
+      <span className="inline-flex items-center gap-2">
+        <span className="size-2.5 rounded-full border border-muted" />
+        Client work at CoreTrek
+      </span>
       <span className="basis-full text-center text-xs">{hint}</span>
     </div>
   );
