@@ -2,13 +2,43 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 import type { MouseEvent } from "react";
+import restaurantDesktop from "@/assets/restaurant-desktop.webp";
+import restaurantPhone from "@/assets/restaurant-phone.webp";
 import { clientWork, projects, type Project } from "@/data/content";
 import { ProjectGraph } from "./ProjectGraph";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
+
+// Screenshots shown on a project card: the desktop site in a browser frame, the phone version over it
+const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData; alt: string }> = {
+  restaurants: {
+    desktop: restaurantDesktop,
+    phone: restaurantPhone,
+    alt: "A restaurant website I built, on a computer and on a phone",
+  },
+};
+
+function Screens({ shots }: { shots: (typeof screenshots)[string] }) {
+  return (
+    <div className="relative mb-6 pr-10 pb-6 sm:pr-14">
+      <div className="overflow-hidden rounded-lg bg-bg shadow-lg ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-1">
+        <div aria-hidden="true" className="flex gap-1.5 border-b border-line px-3 py-2">
+          <span className="size-2 rounded-full bg-[#fb7185]/70" />
+          <span className="size-2 rounded-full bg-[#f59e0b]/70" />
+          <span className="size-2 rounded-full bg-accent/70" />
+        </div>
+        <Image src={shots.desktop} alt={shots.alt} sizes="(min-width: 768px) 40vw, 90vw" className="h-auto w-full" />
+      </div>
+      <div className="absolute right-0 bottom-0 w-[26%] overflow-hidden rounded-xl border-4 border-bg bg-bg shadow-2xl ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-2">
+        <Image src={shots.phone} alt="" sizes="20vw" className="h-auto w-full" />
+      </div>
+    </div>
+  );
+}
 
 // Moves the card's glow to follow the mouse
 function trackPointer(e: MouseEvent<HTMLElement>) {
@@ -19,6 +49,7 @@ function trackPointer(e: MouseEvent<HTMLElement>) {
 
 function ProjectCard({ project }: { project: Project }) {
   const Icon = icons[project.icon];
+  const shots = screenshots[project.slug];
   return (
     <motion.article
       id={`project-${project.slug}`}
@@ -36,6 +67,7 @@ function ProjectCard({ project }: { project: Project }) {
       />
 
       <div className="relative flex h-full flex-col">
+        {shots && <Screens shots={shots} />}
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="grid size-11 place-items-center rounded-xl bg-linear-to-br from-accent/15 to-accent-2/15 text-accent ring-1 ring-line">
             <Icon className="size-5" />

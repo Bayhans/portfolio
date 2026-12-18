@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Nav } from "@/components/Nav";
 import { Projects } from "@/components/Projects";
+import { ForRestaurants } from "@/components/ForRestaurants";
 import { Services } from "@/components/Services";
 
 export default function Home() {
@@ -23,6 +24,7 @@ export default function Home() {
         <Projects />
         <Experience />
         <Services />
+        <ForRestaurants />
         <Contact />
       </main>
       <Footer />

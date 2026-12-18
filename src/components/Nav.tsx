@@ -54,7 +54,7 @@ export function Nav() {
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+              className={`relative rounded-full px-3 py-2 text-sm lg:px-4 transition-colors ${
                 active === item.id ? "text-fg" : "text-muted hover:text-fg"
               }`}
             >

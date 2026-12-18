@@ -315,10 +315,30 @@ export const contact = {
   text: "Planning a new product, need help with an existing system, or looking for a developer to join your team? Send me a short email about what you're building, where you are now and your timeline, and I'll get back to you with how I can help.",
 };
 
+/** A section for restaurant owners who want a website */
+export const restaurantOffer = {
+  eyebrow: "For restaurants",
+  title: "Own a restaurant? Let's put your menu online.",
+  intro:
+    "Most guests look you up on their phone before they come. I build restaurant websites that make that first look count, and I handle everything from design to going live.",
+  points: [
+    { icon: "menu", title: "Menu first", text: "Every dish with sizes, prices and allergen labels, easy to read on any screen." },
+    { icon: "phone", title: "Made for phones", text: "Built for the phone first, where most of your guests will see it." },
+    { icon: "map", title: "Easy to find and reach", text: "Opening hours, address, map and one-tap buttons to call or send a message." },
+    { icon: "search", title: "Found on Google", text: "Fast pages with the right titles, descriptions and business details." },
+    { icon: "palette", title: "Your own look", text: "Designed around your restaurant: your colours, your photos, not a template." },
+    { icon: "refresh", title: "Kept up to date", text: "New dish or new price? Send me a message and it's updated." },
+  ],
+  cta: "Get a website for your restaurant",
+  mailSubject: "Website for my restaurant",
+  mailBody: "Hi Bayan,\n\nRestaurant name:\nWhere it is:\nDo you have a website today?:\nWhat would you like on the new site?:\n",
+};
+
 export const navItems = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
   { id: "services", label: "Services" },
+  { id: "restaurants", label: "Restaurants" },
   { id: "contact", label: "Contact" },
 ];

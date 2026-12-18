@@ -22,9 +22,14 @@ export const metadata: Metadata = {
     url: site.url,
     title: pageTitle,
     description: site.shareDescription,
-    images: [{ url: `${basePath}/images/profile-pic.jpg` }],
+    images: [{ url: `${basePath}/og-image.png`, width: 1200, height: 630, alt: pageTitle }],
   },
-  twitter: { card: "summary", title: pageTitle, description: site.shareDescription },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: site.shareDescription,
+    images: [`${basePath}/og-image.png`],
+  },
 };
 
 export const viewport: Viewport = {
