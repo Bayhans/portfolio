@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import type { MouseEvent } from "react";
+import abjadDesktop from "@/assets/abjad-desktop.webp";
+import abjadPhone from "@/assets/abjad-phone.webp";
 import restaurantDesktop from "@/assets/restaurant-desktop.webp";
 import restaurantPhone from "@/assets/restaurant-phone.webp";
 import { clientWork, projects, type Project } from "@/data/content";
@@ -15,6 +17,11 @@ const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza }
 
 // Screenshots shown on a project card: the desktop site in a browser frame, the phone version over it
 const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData; alt: string }> = {
+  abjad: {
+    desktop: abjadDesktop,
+    phone: abjadPhone,
+    alt: "Abjad, a platform for learning Arabic and the Quran, on a computer and on a phone",
+  },
   restaurants: {
     desktop: restaurantDesktop,
     phone: restaurantPhone,
