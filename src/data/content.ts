@@ -131,17 +131,6 @@ export const projects: Project[] = [
     tech: ["react", "typescript", "vite", "tailwind", "postgres"],
   },
   {
-    slug: "logistics",
-    name: "Logistics",
-    tag: "Parcel delivery · Full stack",
-    summary: "A complete delivery and logistics system for a parcel delivery company.",
-    description:
-      "A .NET 8 REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and event sourcing, JWT authentication and Redis, with a WPF admin application and a public website. Alongside it, a browser-based delivery management platform in PHP: admin and warehouse pages for staff, a driver view for phones and a private tracking link for every customer. It runs as a WordPress plugin or standalone on any PHP host, with database migrations that apply themselves safely.",
-    stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js", "PHP 8", "MySQL", "WordPress", "Docker"],
-    icon: "truck",
-    tech: ["dotnet", "aspnet", "cqrs", "redis", "wpf", "nextjs", "php", "wordpress", "mysql", "docker"],
-  },
-  {
     slug: "bayboard",
     name: "BayBoard",
     tag: "Own project · Hardware",
@@ -152,6 +141,17 @@ export const projects: Project[] = [
     stack: ["ESP32-S3", "ESP32-C6", "STM32", "ESP-IDF · C/C++ · FreeRTOS", "NFC", "OpenSCAD", "3D printing"],
     icon: "keyboard",
     tech: ["esp32", "stm32", "espidf", "nfc", "openscad", "printing"],
+  },
+  {
+    slug: "logistics",
+    name: "Logistics",
+    tag: "Parcel delivery · Full stack",
+    summary: "A complete delivery and logistics system for a parcel delivery company.",
+    description:
+      "A .NET 8 REST API for orders, routes, drivers, dealers and live package tracking, built with CQRS and event sourcing, JWT authentication and Redis, with a WPF admin application and a public website. Alongside it, a browser-based delivery management platform in PHP: admin and warehouse pages for staff, a driver view for phones and a private tracking link for every customer. It runs as a WordPress plugin or standalone on any PHP host, with database migrations that apply themselves safely.",
+    stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js", "PHP 8", "MySQL", "WordPress", "Docker"],
+    icon: "truck",
+    tech: ["dotnet", "aspnet", "cqrs", "redis", "wpf", "nextjs", "php", "wordpress", "mysql", "docker"],
   },
   {
     slug: "restaurants",

@@ -2,6 +2,8 @@
 // slugs, ikoner, lenker og tech-nøkler må være like, bare teksten er oversatt.
 import { en, type Content } from "./content";
 
+const enProject = (slug: string) => en.projects.find((p) => p.slug === slug)!;
+
 export const no: Content = {
   lang: "no",
 
@@ -73,7 +75,7 @@ export const no: Content = {
 
   projects: [
     {
-      ...en.projects[0],
+      ...enProject("abjad"),
       tag: "Eget prosjekt",
       status: "Under arbeid",
       summary: "Læringsplattform i arabisk og Koranen for barn.",
@@ -81,16 +83,7 @@ export const no: Content = {
         "Sju pedagogiske bokstavspill, utskrivbare skriveark, en Koran-leser der resitasjonen følger teksten vers for vers og en memoreringslogg, pluss et lærerstudio for å spille inn uttale rett i nettleseren.",
     },
     {
-      ...en.projects[1],
-      name: "Logistikk",
-      tag: "Pakkelevering · Fullstack",
-      summary: "Et komplett leverings- og logistikksystem for et pakkeleveringsfirma.",
-      description:
-        "Et REST-API i .NET 8 for bestillinger, ruter, sjåfører, forhandlere og sporing av pakker i sanntid, bygget med CQRS og event sourcing, JWT-autentisering og Redis, med et administrasjonsprogram i WPF og en offentlig nettside. Ved siden av en nettbasert leveringsplattform i PHP: admin- og lagersider for de ansatte, en sjåførvisning for mobil og en privat sporingslenke til hver kunde. Den kjører som WordPress-utvidelse eller frittstående på hvilken som helst PHP-server, med databasemigreringer som kjører trygt av seg selv.",
-      stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js", "PHP 8", "MySQL", "WordPress", "Docker"],
-    },
-    {
-      ...en.projects[2],
+      ...enProject("bayboard"),
       tag: "Eget prosjekt · Maskinvare",
       status: "Under arbeid",
       summary: "Et delt smart-tastatur, designet og 3D-printet fra bunnen av.",
@@ -99,7 +92,16 @@ export const no: Content = {
       stack: ["ESP32-S3", "ESP32-C6", "STM32", "ESP-IDF · C/C++ · FreeRTOS", "NFC", "OpenSCAD", "3D-printing"],
     },
     {
-      ...en.projects[3],
+      ...enProject("logistics"),
+      name: "Logistikk",
+      tag: "Pakkelevering · Fullstack",
+      summary: "Et komplett leverings- og logistikksystem for et pakkeleveringsfirma.",
+      description:
+        "Et REST-API i .NET 8 for bestillinger, ruter, sjåfører, forhandlere og sporing av pakker i sanntid, bygget med CQRS og event sourcing, JWT-autentisering og Redis, med et administrasjonsprogram i WPF og en offentlig nettside. Ved siden av en nettbasert leveringsplattform i PHP: admin- og lagersider for de ansatte, en sjåførvisning for mobil og en privat sporingslenke til hver kunde. Den kjører som WordPress-utvidelse eller frittstående på hvilken som helst PHP-server, med databasemigreringer som kjører trygt av seg selv.",
+      stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "WPF", "Next.js", "PHP 8", "MySQL", "WordPress", "Docker"],
+    },
+    {
+      ...enProject("restaurants"),
       name: "Restauranter",
       tag: "Nettsider for restauranter · Frontend",
       summary: "Nettsider for lokale restauranter.",

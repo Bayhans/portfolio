@@ -62,9 +62,12 @@ export const TALL: LayoutConfig = {
   local: { near: 85, far: 135, sharedDist: 135 },
 };
 
+/** The map's own project order, so reordering the project cards never moves the map around */
+const mapOrder = ["abjad", "logistics", "bayboard", "restaurants"];
+
 /** Hubs are the points around me: my projects plus CoreTrek */
 export const hubs: { slug: string; name: string; tech: string[]; children: string[] }[] = [
-  ...projects.map((p) => ({ slug: p.slug, name: p.name, tech: p.tech, children: [] })),
+  ...mapOrder.map((slug) => projects.find((p) => p.slug === slug)!).map((p) => ({ slug: p.slug, name: p.name, tech: p.tech, children: [] })),
   { slug: coretrek.slug, name: coretrek.name, tech: coretrek.tech, children: clientWork.map((w) => w.slug) },
 ];
 
