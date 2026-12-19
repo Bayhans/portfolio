@@ -45,7 +45,7 @@ export const skillGroups = [
 ];
 
 // Strengths shown next to the photo, each backed by the projects that prove it (slugs from `projects`)
-export const strengths = [
+export const strengths: { title: string; icon: "frontend" | "backend" | "shipping"; text: string; proof: string[] }[] = [
   {
     title: "Front-end",
     icon: "frontend",
@@ -64,17 +64,17 @@ export const strengths = [
     text: "From first requirements to production: Git, CI with GitHub Actions, Docker, automated tests and clear documentation.",
     proof: ["logistics", "abjad"],
   },
-] as const;
+];
 
 // Technologies shown in the project map, grouped by category
-export const techCategories = {
+export type TechCategory = "frontend" | "backend" | "data" | "tools";
+
+export const techCategories: Record<TechCategory, string> = {
   frontend: "Front-end",
   backend: "Back-end",
   data: "Data",
   tools: "Hardware & tools",
-} as const;
-
-export type TechCategory = keyof typeof techCategories;
+};
 
 export const tech: Record<string, { label: string; category: TechCategory }> = {
   react: { label: "React", category: "frontend" },
@@ -339,6 +339,75 @@ export const navItems = [
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
   { id: "services", label: "Services" },
-  { id: "restaurants", label: "Restaurants" },
   { id: "contact", label: "Contact" },
 ];
+
+/** Short interface text: headings, buttons and labels */
+export const ui = {
+  skipToContent: "Skip to content",
+  heroBadge: "Open to freelance projects",
+  heroHello: "Hi, I'm",
+  heroTaglineEnd: "From the database and API to the interface people use every day.",
+  heroSeeWork: "See my work",
+  heroContact: "Get in touch",
+  scrollToAbout: "Scroll to About",
+  aboutEyebrow: "About",
+  aboutTitle: "Let me introduce myself.",
+  portraitOf: "Portrait of",
+  seeItIn: "See it in",
+  projectsEyebrow: "Projects",
+  projectsTitle: "What I'm building, and what I've built.",
+  projectsIntro:
+    "Most of my current work lives in private repositories. Here's how it fits together, and what each project covers.",
+  liveExample: "See a live example",
+  clientWorkTitle: "Client work",
+  clientWorkText: "Projects delivered for clients as a web developer at CoreTrek.",
+  screenshotAlt: {
+    abjad: "Abjad, a platform for learning Arabic and the Quran, on a computer and on a phone",
+    restaurants: "A restaurant website I built, on a computer and on a phone",
+  } as Record<string, string>,
+  mapLabel: "Map of my projects, my client work at CoreTrek and the technologies behind them",
+  mapHintWide: "Hover to trace a project, drag the points around, click to open",
+  mapHintTall: "Tap a point to see its name, tap again to open it. Drag the points around.",
+  mapClientWork: "Client work at CoreTrek",
+  showDetails: "show details",
+  experienceEyebrow: "Experience & education",
+  experienceTitle: "More of my credentials.",
+  servicesEyebrow: "Services",
+  servicesTitle: "What can I do for you?",
+  contactEyebrow: "Contact",
+  emailMe: "Email me",
+  copyEmail: "Copy email address",
+  emailCopied: "Email address copied",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  mainNav: "Main",
+  toLight: "Switch to light theme",
+  toDark: "Switch to dark theme",
+  /** The language switch shows the other language */
+  otherLang: { code: "NO", label: "Les på norsk", hreflang: "nb" },
+};
+
+/** Everything above, as one bundle; the Norwegian version (content.no.ts) has the same shape */
+export const en = {
+  lang: "en" as "en" | "no",
+  site,
+  heroRoles,
+  heroTagline,
+  about,
+  skillGroups,
+  strengths,
+  techCategories,
+  tech,
+  projects,
+  coretrek,
+  clientWork,
+  timeline,
+  services,
+  contact,
+  restaurantOffer,
+  navItems,
+  ui,
+};
+
+export type Content = typeof en;

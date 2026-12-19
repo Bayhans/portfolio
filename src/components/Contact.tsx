@@ -3,10 +3,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
-import { contact, site } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Reveal } from "./Reveal";
 
 export function Contact() {
+  const { contact, site, ui } = useContent();
   const [copied, setCopied] = useState(false);
 
   async function copyEmail() {
@@ -31,7 +32,7 @@ export function Contact() {
           />
 
           <div className="relative">
-            <p className="mb-3 font-mono text-sm tracking-widest text-accent uppercase">Contact</p>
+            <p className="mb-3 font-mono text-sm tracking-widest text-accent uppercase">{ui.contactEyebrow}</p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{contact.heading}</h2>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">{contact.text}</p>
 
@@ -43,7 +44,7 @@ export function Contact() {
                 className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-accent to-accent-2 px-7 py-3.5 font-medium text-white shadow-lg shadow-accent/25"
               >
                 <Mail className="size-4" />
-                Email me
+                {ui.emailMe}
               </motion.a>
 
               <button
@@ -64,7 +65,7 @@ export function Contact() {
                   </motion.span>
                 </AnimatePresence>
                 <span className="sr-only" aria-live="polite">
-                  {copied ? "Email address copied" : "Copy email address"}
+                  {copied ? ui.emailCopied : ui.copyEmail}
                 </span>
               </button>
             </div>

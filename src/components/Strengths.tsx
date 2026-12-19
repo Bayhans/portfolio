@@ -1,12 +1,15 @@
+"use client";
+
 import { Atom, Rocket, Server } from "lucide-react";
-import { projects, strengths } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Stagger, StaggerItem } from "./Reveal";
 
 const icons = { frontend: Atom, backend: Server, shipping: Rocket };
-const projectName = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
 
 /** What I'm strong at, each backed by the projects that show it (no self-rated percentages). */
 export function Strengths() {
+  const { projects, strengths, ui } = useContent();
+  const projectName = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
   return (
     <Stagger className="grid gap-4 sm:grid-cols-3">
       {strengths.map((s) => {
@@ -25,7 +28,7 @@ export function Strengths() {
                 <h3 className="font-semibold">{s.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.text}</p>
                 <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
-                  <span className="text-muted">See it in</span>
+                  <span className="text-muted">{ui.seeItIn}</span>
                   {s.proof.map((slug, i) => (
                     <span key={slug} className="inline-flex items-center gap-1.5">
                       <a

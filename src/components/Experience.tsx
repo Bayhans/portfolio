@@ -3,11 +3,12 @@
 import { motion, useScroll, useSpring } from "framer-motion";
 import { Briefcase, GraduationCap } from "lucide-react";
 import { useRef } from "react";
-import { timeline } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 export function Experience() {
+  const { timeline, ui } = useContent();
   const ref = useRef<HTMLOListElement>(null);
   // The timeline line draws itself as you scroll through the section
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 60%"] });
@@ -15,7 +16,7 @@ export function Experience() {
 
   return (
     <section id="experience" className="mx-auto max-w-6xl px-6 py-28">
-      <SectionHeading eyebrow="Experience & education" title="More of my credentials." />
+      <SectionHeading eyebrow={ui.experienceEyebrow} title={ui.experienceTitle} />
 
       <ol ref={ref} className="relative ml-4 max-w-3xl sm:ml-6">
         <div aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-px bg-line" />

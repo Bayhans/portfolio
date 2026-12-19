@@ -8,7 +8,8 @@ import abjadDesktop from "@/assets/abjad-desktop.webp";
 import abjadPhone from "@/assets/abjad-phone.webp";
 import restaurantDesktop from "@/assets/restaurant-desktop.webp";
 import restaurantPhone from "@/assets/restaurant-phone.webp";
-import { clientWork, projects, type Project } from "@/data/content";
+import type { Project } from "@/data/content";
+import { useContent } from "@/i18n";
 import { ProjectGraph } from "./ProjectGraph";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
@@ -16,20 +17,12 @@ import { SectionHeading } from "./SectionHeading";
 const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
 
 // Screenshots shown on a project card: the desktop site in a browser frame, the phone version over it
-const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData; alt: string }> = {
-  abjad: {
-    desktop: abjadDesktop,
-    phone: abjadPhone,
-    alt: "Abjad, a platform for learning Arabic and the Quran, on a computer and on a phone",
-  },
-  restaurants: {
-    desktop: restaurantDesktop,
-    phone: restaurantPhone,
-    alt: "A restaurant website I built, on a computer and on a phone",
-  },
+const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData }> = {
+  abjad: { desktop: abjadDesktop, phone: abjadPhone },
+  restaurants: { desktop: restaurantDesktop, phone: restaurantPhone },
 };
 
-function Screens({ shots }: { shots: (typeof screenshots)[string] }) {
+function Screens({ shots, alt }: { shots: (typeof screenshots)[string]; alt: string }) {
   return (
     <div className="relative mb-6 pr-10 pb-6 sm:pr-14">
       <div className="overflow-hidden rounded-lg bg-bg shadow-lg ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-1">
@@ -38,7 +31,7 @@ function Screens({ shots }: { shots: (typeof screenshots)[string] }) {
           <span className="size-2 rounded-full bg-[#f59e0b]/70" />
           <span className="size-2 rounded-full bg-accent/70" />
         </div>
-        <Image src={shots.desktop} alt={shots.alt} sizes="(min-width: 768px) 40vw, 90vw" className="h-auto w-full" />
+        <Image src={shots.desktop} alt={alt} sizes="(min-width: 768px) 40vw, 90vw" className="h-auto w-full" />
       </div>
       <div className="absolute right-0 bottom-0 w-[26%] overflow-hidden rounded-xl border-4 border-bg bg-bg shadow-2xl ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-2">
         <Image src={shots.phone} alt="" sizes="20vw" className="h-auto w-full" />
@@ -55,6 +48,7 @@ function trackPointer(e: MouseEvent<HTMLElement>) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
+  const { ui } = useContent();
   const Icon = icons[project.icon];
   const shots = screenshots[project.slug];
   return (
@@ -74,7 +68,7 @@ function ProjectCard({ project }: { project: Project }) {
       />
 
       <div className="relative flex h-full flex-col">
-        {shots && <Screens shots={shots} />}
+        {shots && <Screens shots={shots} alt={ui.screenshotAlt[project.slug] ?? project.name} />}
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="grid size-11 place-items-center rounded-xl bg-linear-to-br from-accent/15 to-accent-2/15 text-accent ring-1 ring-line">
             <Icon className="size-5" />
@@ -99,7 +93,7 @@ function ProjectCard({ project }: { project: Project }) {
             rel="noreferrer"
             className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
           >
-            See a live example
+            {ui.liveExample}
             <ArrowUpRight className="size-4" />
           </a>
         )}
@@ -117,12 +111,13 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export function Projects() {
+  const { clientWork, projects, ui } = useContent();
   return (
     <section id="projects" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeading
-        eyebrow="Projects"
-        title="What I'm building, and what I've built."
-        intro="Most of my current work lives in private repositories. Here's how it fits together, and what each project covers."
+        eyebrow={ui.projectsEyebrow}
+        title={ui.projectsTitle}
+        intro={ui.projectsIntro}
       />
 
       <Reveal className="mb-16 rounded-3xl border border-line bg-elevated/40 p-4 sm:p-8">
@@ -144,8 +139,8 @@ export function Projects() {
       </Stagger>
 
       <Reveal className="mt-24 mb-8 scroll-mt-28" id="client-work">
-        <h3 className="text-2xl font-semibold tracking-tight">Client work</h3>
-        <p className="mt-2 text-muted">Projects delivered for clients as a web developer at CoreTrek.</p>
+        <h3 className="text-2xl font-semibold tracking-tight">{ui.clientWorkTitle}</h3>
+        <p className="mt-2 text-muted">{ui.clientWorkText}</p>
       </Reveal>
 
       <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

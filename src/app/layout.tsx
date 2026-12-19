@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/data/content";
+import { langScript } from "@/lang";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -15,10 +16,15 @@ export const metadata: Metadata = {
   title: pageTitle,
   description: site.description,
   authors: [{ name: site.name }],
-  alternates: { canonical: site.url },
+  alternates: {
+    canonical: site.url,
+    languages: { en: site.url, nb: `${site.url}no/`, "x-default": site.url },
+  },
   icons: { icon: `${basePath}/favicon.png` },
   openGraph: {
     type: "website",
+    locale: "en_US",
+    alternateLocale: "nb_NO",
     url: site.url,
     title: pageTitle,
     description: site.shareDescription,
@@ -52,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: langScript }} />
       </head>
       <body className="min-h-screen">
         <MotionProvider>{children}</MotionProvider>

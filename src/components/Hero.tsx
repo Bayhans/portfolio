@@ -2,7 +2,7 @@
 
 import { motion, type Variants } from "framer-motion";
 import { ArrowRight, ChevronDown, Mail } from "lucide-react";
-import { heroRoles, heroTagline, site } from "@/data/content";
+import { useContent } from "@/i18n";
 import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 import { TypingRoles } from "./TypingRoles";
 
@@ -19,6 +19,7 @@ const item: Variants = {
 };
 
 export function Hero() {
+  const { heroRoles, heroTagline, site, ui } = useContent();
   return (
     <section id="top" className="relative isolate flex min-h-svh items-center overflow-hidden">
       {/* Background: dotted grid + two slowly floating gradient lights (pure CSS, see globals.css) */}
@@ -39,11 +40,11 @@ export function Hero() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-accent" />
           </span>
-          Open to freelance projects
+          {ui.heroBadge}
         </motion.p>
 
         <motion.h1 variants={item} className="text-[2.6rem] leading-tight font-semibold tracking-tight sm:text-7xl">
-          Hi, I&apos;m {site.firstName}.
+          {ui.heroHello} {site.firstName}.
         </motion.h1>
 
         <motion.p variants={item} className="mt-3 min-h-[1.3em] text-[clamp(1.25rem,6.4vw,1.5rem)] font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
@@ -51,7 +52,7 @@ export function Hero() {
         </motion.p>
 
         <motion.p variants={item} className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-          {heroTagline} From the database and API to the interface people use every day.
+          {heroTagline} {ui.heroTaglineEnd}
         </motion.p>
 
         <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-4">
@@ -59,7 +60,7 @@ export function Hero() {
             href="#projects"
             className="group inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
           >
-            See my work
+            {ui.heroSeeWork}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </a>
           <a
@@ -67,7 +68,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
           >
             <Mail className="size-4" />
-            Get in touch
+            {ui.heroContact}
           </a>
           <div className="flex items-center gap-1 sm:ml-2">
             <a href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-fg">
@@ -82,7 +83,7 @@ export function Hero() {
 
       <motion.a
         href="#about"
-        aria-label="Scroll to About"
+        aria-label={ui.scrollToAbout}
         className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 text-muted hover:text-fg sm:block"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, y: [0, 8, 0] }}

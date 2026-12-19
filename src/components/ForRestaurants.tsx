@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin, Palette, RefreshCw, Search, Smartphone, UtensilsCrossed } from "lucide-react";
-import { projects, restaurantOffer, site } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -15,9 +15,9 @@ const icons = {
   refresh: RefreshCw,
 };
 
-const example = projects.find((p) => p.slug === "restaurants")?.url;
-
 export function ForRestaurants() {
+  const { projects, restaurantOffer, site, ui } = useContent();
+  const example = projects.find((p) => p.slug === "restaurants")?.url;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(restaurantOffer.mailSubject)}&body=${encodeURIComponent(
     restaurantOffer.mailBody,
   )}`;
@@ -62,7 +62,7 @@ export function ForRestaurants() {
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
           >
-            See a live example
+            {ui.liveExample}
             <ArrowUpRight className="size-4" />
           </a>
         )}

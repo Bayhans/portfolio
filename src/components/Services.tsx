@@ -2,18 +2,19 @@
 
 import { motion } from "framer-motion";
 import { Eye, Link, Monitor, Network, Plug, Wrench } from "lucide-react";
-import { services } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 const icons = { desktop: Monitor, network: Network, plug: Plug, access: Eye, link: Link, wrench: Wrench };
 
 export function Services() {
+  const { services, ui } = useContent();
   return (
     <section id="services" className="relative py-28">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-transparent via-elevated/60 to-transparent" />
       <div className="mx-auto max-w-6xl px-6">
-        <SectionHeading eyebrow="Services" title="What can I do for you?" intro={services.intro} />
+        <SectionHeading eyebrow={ui.servicesEyebrow} title={ui.servicesTitle} intro={services.intro} />
 
         <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {services.items.map((s) => {

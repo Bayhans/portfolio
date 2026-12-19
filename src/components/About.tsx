@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Briefcase, Mail } from "lucide-react";
 import Image from "next/image";
-import { about, site, skillGroups } from "@/data/content";
+import { useContent } from "@/i18n";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { Strengths } from "./Strengths";
@@ -11,9 +11,10 @@ import { Strengths } from "./Strengths";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function About() {
+  const { about, site, skillGroups, ui } = useContent();
   return (
     <section id="about" className="mx-auto max-w-6xl px-6 py-28">
-      <SectionHeading eyebrow="About" title="Let me introduce myself." />
+      <SectionHeading eyebrow={ui.aboutEyebrow} title={ui.aboutTitle} />
 
       <div className="grid gap-14 lg:grid-cols-[280px_1fr]">
         <Reveal className="mx-auto lg:mx-0">
@@ -26,7 +27,7 @@ export function About() {
             />
             <Image
               src={`${basePath}/images/profile-pic.jpg`}
-              alt={`Portrait of ${site.name}`}
+              alt={`${ui.portraitOf} ${site.name}`}
               width={256}
               height={256}
               priority

@@ -1,5 +1,6 @@
 // Layout for the project map. Pure and deterministic, so the server and the browser compute the same positions.
-import { clientWork, coretrek, projects, tech } from "@/data/content";
+import { clientWork, coretrek, en, projects, type Content } from "@/data/content";
+import { no } from "@/data/content.no";
 
 export type Kind = "me" | "project" | "work" | "tech";
 export type Point = { x: number; y: number };
@@ -83,12 +84,17 @@ export const linkSpecs: { source: string; target: string }[] = [
 export const PROJECT_FONT = 15;
 export const TECH_FONT = 12;
 
-export function labelOf(id: string, kind: Kind): string {
+/** The name shown for a point, in the given language */
+export function labelOf(id: string, kind: Kind, c: Content = en): string {
   if (kind === "me") return "";
-  if (kind === "project") return hubs.find((h) => h.slug === id)!.name;
-  if (kind === "work") return clientWork.find((w) => w.slug === id)!.name;
-  return tech[id].label;
+  if (kind === "project") return id === c.coretrek.slug ? c.coretrek.name : c.projects.find((p) => p.slug === id)!.name;
+  if (kind === "work") return c.clientWork.find((w) => w.slug === id)!.name;
+  return c.tech[id].label;
 }
+
+/** The layout makes room for the longest name across all languages, so it fits every version */
+const longestLabel = (id: string, kind: Kind) =>
+  [en, no].map((c) => labelOf(id, kind, c)).reduce((a, b) => (b.length > a.length ? b : a));
 
 // Ring order: start with the first hub, then always the one sharing the most tech with the last
 const ring = (() => {
@@ -175,7 +181,7 @@ export function box(c: LayoutConfig, id: string, kind: Kind, p: Point) {
   const r = c.r[kind];
   if (!c.labels || kind === "me") return { l: p.x - r, r: p.x + r, t: p.y - r, b: p.y + r };
   const font = kind === "project" ? PROJECT_FONT : TECH_FONT;
-  const w = Math.max(labelOf(id, kind).length * font * 0.58, 2 * r);
+  const w = Math.max(longestLabel(id, kind).length * font * 0.58, 2 * r);
   return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - r, b: p.y + r + 8 + font };
 }
 

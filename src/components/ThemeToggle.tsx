@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
+import { useContent } from "@/i18n";
 import { useSyncExternalStore } from "react";
 
 function subscribe(onChange: () => void) {
@@ -13,6 +14,7 @@ function subscribe(onChange: () => void) {
 const isDarkNow = () => document.documentElement.classList.contains("dark");
 
 export function ThemeToggle() {
+  const { ui } = useContent();
   // Server render assumes dark (the default); the client reads the real class set by the theme script
   const dark = useSyncExternalStore(subscribe, isDarkNow, () => true);
 
@@ -30,7 +32,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={dark ? ui.toLight : ui.toDark}
       className="relative grid size-10 place-items-center overflow-hidden rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-fg"
     >
       <AnimatePresence mode="wait" initial={false}>

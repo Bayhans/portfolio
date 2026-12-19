@@ -12,7 +12,8 @@ import {
 } from "d3-force";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { clientWork, coretrek, projects, site, tech, techCategories, type TechCategory } from "@/data/content";
+import { clientWork, coretrek, projects, type TechCategory } from "@/data/content";
+import { useContent } from "@/i18n";
 import { hubIcons, SvgIcon, techIcon, workIcons } from "./graphIcons";
 import {
   computeLayout,
@@ -153,6 +154,7 @@ function createSimulation(nodes: GNode[], home: Record<string, Point>, c: Layout
 }
 
 export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }) {
+  const content = useContent();
   const { config: c, home } = variants[variant];
   const { W, H } = c;
   const gradient = `graph-accent-${variant}`;
@@ -305,7 +307,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         className="mx-auto block w-full select-none"
         textRendering="geometricPrecision"
         role="group"
-        aria-label="Map of my projects, my client work at CoreTrek and the technologies behind them"
+        aria-label={content.ui.mapLabel}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
@@ -329,7 +331,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
             const a = pos[source];
             const b = pos[target];
             const fromMe = source === "me";
-            const t = tech[target];
+            const t = content.tech[target];
             return (
               <g key={`${source}-${target}`} style={{ opacity: linkDim(source, target), transition: "opacity 0.25s" }}>
                 <motion.line
@@ -357,7 +359,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         {nodeSpecs.map(({ id, kind }) => {
           const p = pos[id];
           const r = c.r[kind];
-          const t = kind === "tech" ? tech[id] : null;
+          const t = kind === "tech" ? content.tech[id] : null;
           const opens = targetElement(id) !== null;
           const delay = appearDelay(id, kind);
 
@@ -384,7 +386,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
               onPointerDown={(e) => onNodeDown(e, id)}
               tabIndex={opens ? 0 : undefined}
               role={opens ? "link" : undefined}
-              aria-label={opens ? `${labelOf(id, kind)}: show details` : undefined}
+              aria-label={opens ? `${labelOf(id, kind, content)}: ${content.ui.showDetails}` : undefined}
               onFocus={() => setActive(id)}
               onBlur={() => setActive(null)}
               onKeyDown={(e) => {
@@ -414,7 +416,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                       className="pointer-events-none fill-white font-semibold"
                       style={{ fontSize: c.labels ? 15 : 13 }}
                     >
-                      {site.firstName}
+                      {content.site.firstName}
                     </text>
                   </>
                 )}
@@ -440,7 +442,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                         className="pointer-events-none fill-fg font-semibold"
                         style={{ fontSize: PROJECT_FONT }}
                       >
-                        {labelOf(id, kind)}
+                        {labelOf(id, kind, content)}
                       </text>
                     )}
                   </>
@@ -464,7 +466,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                         className="pointer-events-none fill-muted"
                         style={{ fontSize: TECH_FONT }}
                       >
-                        {labelOf(id, kind)}
+                        {labelOf(id, kind, content)}
                       </text>
                     )}
                   </>
@@ -512,7 +514,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         {!c.labels && active && activeKind !== "me" && (
           <g ref={pillEl}>
           <NamePill
-            text={labelOf(active, activeKind!) + (targetElement(active) ? "  ›" : "")}
+            text={labelOf(active, activeKind!, content) + (targetElement(active) ? "  ›" : "")}
             at={pos[active]}
             r={c.r[activeKind!]}
             W={W}
@@ -524,8 +526,8 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
       <MapLegend
         hint={
           c.labels
-            ? "Hover to trace a project, drag the points around, click to open"
-            : "Tap a point to see its name, tap again to open it. Drag the points around."
+            ? content.ui.mapHintWide
+            : content.ui.mapHintTall
         }
       />
     </div>
@@ -555,6 +557,7 @@ function NamePill({ text, at, r, W }: { text: string; at: Point; r: number; W: n
 }
 
 export function MapLegend({ hint }: { hint: string }) {
+  const { techCategories, ui } = useContent();
   return (
     <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
       {(Object.keys(techCategories) as TechCategory[]).map((cat) => (
@@ -565,7 +568,7 @@ export function MapLegend({ hint }: { hint: string }) {
       ))}
       <span className="inline-flex items-center gap-2">
         <span className="size-2.5 rounded-full border border-muted" />
-        Client work at CoreTrek
+        {ui.mapClientWork}
       </span>
       <span className="basis-full text-center text-xs">{hint}</span>
     </div>

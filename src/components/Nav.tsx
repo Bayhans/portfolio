@@ -3,10 +3,12 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { navItems, site } from "@/data/content";
+import { useContent } from "@/i18n";
+import { LangSwitch } from "./LangSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Nav() {
+  const { navItems, site, ui } = useContent();
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
   const [scrolled, setScrolled] = useState(false);
@@ -28,7 +30,7 @@ export function Nav() {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [navItems]);
 
   return (
     <header
@@ -42,7 +44,7 @@ export function Nav() {
         style={{ scaleX: progress }}
       />
 
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6" aria-label="Main">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6" aria-label={ui.mainNav}>
         <a href="#top" className="font-mono text-sm font-semibold tracking-tight">
           <span className="text-gradient">&lt;</span>
           {site.firstName}
@@ -68,19 +70,21 @@ export function Nav() {
               {item.label}
             </a>
           ))}
-          <div className="ml-3">
+          <div className="ml-3 flex items-center gap-2">
+            <LangSwitch />
             <ThemeToggle />
           </div>
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          <LangSwitch />
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? ui.closeMenu : ui.openMenu}
             className="grid size-10 place-items-center rounded-full border border-line"
           >
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
