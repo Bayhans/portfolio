@@ -167,7 +167,27 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
   const reduced = Boolean(useReducedMotion());
   const nodeEls = useRef(new Map<string, SVGGElement>());
   const lineEls = useRef(new Map<string, SVGLineElement>());
-  const pillEl = useRef<SVGGElement>(null);
+  const pillEl = useRef<HTMLDivElement>(null);
+  // Names are HTML text laid over the map, moved on the graphics card so they glide smoothly
+  // (SVG text gets rounded to whole pixels while it moves, which makes it look like it snaps)
+  const labelEls = useRef(new Map<string, HTMLDivElement>());
+  const [scale, setScale] = useState(1);
+  const scaleRef = useRef(scale);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const update = () => {
+      const s = svg.getBoundingClientRect().width / W;
+      if (s > 0) {
+        scaleRef.current = s;
+        setScale(s);
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [W]);
   const activeRef = useRef(active);
   useEffect(() => {
     activeRef.current = active;
@@ -193,6 +213,8 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
         offsets.set(id, o);
         const el = nodeEls.current.get(id);
         if (el) el.style.transform = `translate(${P[id].x + o.x}px, ${P[id].y + o.y}px)`;
+        const label = labelEls.current.get(id);
+        if (label) label.style.transform = labelTransform(P[id].x + o.x, P[id].y + o.y, scaleRef.current);
       }
       for (const { source, target } of linkSpecs) {
         const el = lineEls.current.get(`${source}-${target}`);
@@ -208,7 +230,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
       const a = activeRef.current;
       if (pillEl.current && a) {
         const o = offsets.get(a)!;
-        pillEl.current.style.transform = `translate(${o.x}px, ${o.y}px)`;
+        pillEl.current.style.transform = labelTransform(o.x, o.y, scaleRef.current);
       }
       raf = requestAnimationFrame(frame);
     };
@@ -301,6 +323,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
 
   return (
     <div>
+      <div className="relative">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
@@ -410,14 +433,6 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                       animate={inView ? { r } : {}}
                       transition={{ type: "spring", stiffness: 200, damping: 14 }}
                     />
-                    <text
-                      textAnchor="middle"
-                      dy="0.35em"
-                      className="pointer-events-none fill-white font-semibold"
-                      style={{ fontSize: c.labels ? 15 : 13 }}
-                    >
-                      {content.site.firstName}
-                    </text>
                   </>
                 )}
 
@@ -435,16 +450,6 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                       transition={{ type: "spring", stiffness: 220, damping: 15, delay }}
                     />
                     <SvgIcon icon={hubIcon(id)} size={c.labels ? 22 : 20} className="pointer-events-none text-accent" />
-                    {c.labels && (
-                      <text
-                        y={r + 20}
-                        textAnchor="middle"
-                        className="pointer-events-none fill-fg font-semibold"
-                        style={{ fontSize: PROJECT_FONT }}
-                      >
-                        {labelOf(id, kind, content)}
-                      </text>
-                    )}
                   </>
                 )}
 
@@ -459,16 +464,6 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                       transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
                     />
                     <SvgIcon icon={workIcon(id)} size={c.labels ? 13 : 16} className="pointer-events-none text-muted" />
-                    {c.labels && (
-                      <text
-                        y={r + 15}
-                        textAnchor="middle"
-                        className="pointer-events-none fill-muted"
-                        style={{ fontSize: TECH_FONT }}
-                      >
-                        {labelOf(id, kind, content)}
-                      </text>
-                    )}
                   </>
                 )}
 
@@ -481,14 +476,6 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
                         animate={inView ? { r } : {}}
                         transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
                       />
-                      <text
-                        y={r + 15}
-                        textAnchor="middle"
-                        className="pointer-events-none fill-muted"
-                        style={{ fontSize: TECH_FONT }}
-                      >
-                        {t.label}
-                      </text>
                     </>
                   ) : (
                     <>
@@ -510,18 +497,68 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
           );
         })}
 
-        {/* Name of the tapped point (tall map only, where names are hidden) */}
-        {!c.labels && active && activeKind !== "me" && (
-          <g ref={pillEl}>
-          <NamePill
-            text={labelOf(active, activeKind!, content) + (targetElement(active) ? "  ›" : "")}
-            at={pos[active]}
-            r={c.r[activeKind!]}
-            W={W}
-          />
-          </g>
-        )}
       </svg>
+
+        {/* Names, laid over the map as HTML text so they float as smoothly as the points */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {nodeSpecs.map(({ id, kind }) => {
+            if (kind !== "me" && !c.labels) return null;
+            const p = pos[id];
+            const r = c.r[kind];
+            const font = kind === "me" ? (c.labels ? 15 : 13) : kind === "project" ? PROJECT_FONT : TECH_FONT;
+            // SVG baseline offset below the point centre, as before
+            const baseline = kind === "project" ? r + 20 : r + 15;
+            return (
+              <div
+                key={id}
+                ref={(el) => {
+                  if (el) labelEls.current.set(id, el);
+                  else labelEls.current.delete(id);
+                }}
+                className="absolute top-0 left-0 will-change-transform"
+                style={{ transform: labelTransform(p.x, p.y, scale) }}
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={inView ? { opacity: 1 } : {}}
+                  transition={{ duration: 1.2, delay: appearDelay(id, kind) }}
+                >
+                  <div
+                    className={`absolute left-0 -translate-x-1/2 leading-none whitespace-nowrap ${
+                      kind === "me"
+                        ? "top-0 -translate-y-1/2 font-semibold text-white"
+                        : kind === "project"
+                          ? "font-semibold text-fg"
+                          : "text-muted"
+                    }`}
+                    style={{
+                      fontSize: font * scale,
+                      top: kind === "me" ? 0 : (baseline - font * 0.855) * scale,
+                      opacity: dim(id),
+                      transition: "opacity 0.25s",
+                    }}
+                  >
+                    {kind === "me" ? content.site.firstName : labelOf(id, kind, content)}
+                  </div>
+                </motion.div>
+              </div>
+            );
+          })}
+
+          {/* Name of the tapped point (tall map only, where names are hidden) */}
+          {!c.labels && active && activeKind !== "me" && (
+            <div ref={pillEl} className="absolute top-0 left-0 will-change-transform">
+              <NamePill
+                text={labelOf(active, activeKind!, content) + (targetElement(active) ? "  ›" : "")}
+                at={pos[active]}
+                r={c.r[activeKind!]}
+                W={W}
+                scale={scale}
+              />
+            </div>
+          )}
+        </div>
+      </div>
 
       <MapLegend
         hint={
@@ -534,26 +571,29 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
   );
 }
 
-function NamePill({ text, at, r, W }: { text: string; at: Point; r: number; W: number }) {
+function NamePill({ text, at, r, W, scale }: { text: string; at: Point; r: number; W: number; scale: number }) {
   const w = text.length * 7.4 + 22;
   const h = 26;
   const above = at.y - r - 12 - h > 4;
   const y = above ? at.y - r - 12 - h : at.y + r + 12;
   const x = clamp(at.x - w / 2, 4, W - w - 4);
   return (
-    <motion.g
+    <motion.div
       key={text}
       initial={{ opacity: 0, y: above ? 4 : -4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
-      className="pointer-events-none"
+      className="absolute grid place-items-center rounded-full border border-accent bg-elevated font-medium whitespace-nowrap text-fg"
+      style={{ left: x * scale, top: y * scale, width: w * scale, height: h * scale, fontSize: 13 * scale }}
     >
-      <rect x={x} y={y} width={w} height={h} rx={13} fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth={1.25} />
-      <text x={x + w / 2} y={y + h / 2} dy="0.35em" textAnchor="middle" className="fill-fg font-medium" style={{ fontSize: 13 }}>
-        {text}
-      </text>
-    </motion.g>
+      {text}
+    </motion.div>
   );
+}
+
+/** Places a name at a point of the map, in screen pixels, on its own GPU layer */
+function labelTransform(x: number, y: number, scale: number) {
+  return `translate3d(${x * scale}px, ${y * scale}px, 0)`;
 }
 
 export function MapLegend({ hint }: { hint: string }) {
