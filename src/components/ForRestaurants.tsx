@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, MapPin, Palette, RefreshCw, Search, Smartphone, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, Palette, RefreshCw, Search, Smartphone, UtensilsCrossed } from "lucide-react";
 import { useContent } from "@/i18n";
+import { pageHref } from "@/lang";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -16,7 +17,7 @@ const icons = {
 };
 
 export function ForRestaurants() {
-  const { projects, restaurantOffer, site, ui } = useContent();
+  const { lang, projects, restaurantOffer, site, ui } = useContent();
   const example = projects.find((p) => p.slug === "restaurants")?.url;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(restaurantOffer.mailSubject)}&body=${encodeURIComponent(
     restaurantOffer.mailBody,
@@ -55,6 +56,13 @@ export function ForRestaurants() {
           <UtensilsCrossed className="size-4 shrink-0" />
           {restaurantOffer.cta}
         </motion.a>
+        <a
+          href={pageHref("restaurants", lang)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
+        >
+          {ui.restaurantsMore}
+          <ArrowRight className="size-4 rtl:-scale-x-100" />
+        </a>
         {example && (
           <a
             href={example}
@@ -63,7 +71,7 @@ export function ForRestaurants() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
           >
             {ui.liveExample}
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="size-4 rtl:-scale-x-100" />
           </a>
         )}
       </Reveal>

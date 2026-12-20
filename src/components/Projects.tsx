@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Keyboard, Pizza, Truck } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import type { MouseEvent } from "react";
 import abjadDesktop from "@/assets/abjad-desktop.webp";
@@ -10,6 +10,7 @@ import restaurantDesktop from "@/assets/restaurant-desktop.webp";
 import restaurantPhone from "@/assets/restaurant-phone.webp";
 import type { Project } from "@/data/content";
 import { useContent } from "@/i18n";
+import { pageHref } from "@/lang";
 import { ProjectGraph } from "./ProjectGraph";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
@@ -17,14 +18,14 @@ import { SectionHeading } from "./SectionHeading";
 const icons = { book: BookOpen, truck: Truck, keyboard: Keyboard, pizza: Pizza };
 
 // Screenshots shown on a project card: the desktop site in a browser frame, the phone version over it
-const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData }> = {
+export const screenshots: Record<string, { desktop: StaticImageData; phone: StaticImageData }> = {
   abjad: { desktop: abjadDesktop, phone: abjadPhone },
   restaurants: { desktop: restaurantDesktop, phone: restaurantPhone },
 };
 
-function Screens({ shots, alt }: { shots: (typeof screenshots)[string]; alt: string }) {
+export function Screens({ shots, alt }: { shots: (typeof screenshots)[string]; alt: string }) {
   return (
-    <div className="relative mb-6 pr-10 pb-6 sm:pr-14">
+    <div className="relative mb-6 pe-10 pb-6 sm:pe-14">
       <div className="overflow-hidden rounded-lg bg-bg shadow-lg ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-1">
         <div aria-hidden="true" className="flex gap-1.5 border-b border-line px-3 py-2">
           <span className="size-2 rounded-full bg-[#fb7185]/70" />
@@ -33,7 +34,7 @@ function Screens({ shots, alt }: { shots: (typeof screenshots)[string]; alt: str
         </div>
         <Image src={shots.desktop} alt={alt} sizes="(min-width: 768px) 40vw, 90vw" className="h-auto w-full" />
       </div>
-      <div className="absolute right-0 bottom-0 w-[26%] overflow-hidden rounded-xl border-4 border-bg bg-bg shadow-2xl ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-2">
+      <div className="absolute end-0 bottom-0 w-[26%] overflow-hidden rounded-xl border-4 border-bg bg-bg shadow-2xl ring-1 ring-line transition-transform duration-500 group-hover:-translate-y-2">
         <Image src={shots.phone} alt="" sizes="20vw" className="h-auto w-full" />
       </div>
     </div>
@@ -48,7 +49,8 @@ function trackPointer(e: MouseEvent<HTMLElement>) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  const { ui } = useContent();
+  const { lang, ui } = useContent();
+  const servicePage = project.slug === "restaurants" || project.slug === "logistics" ? project.slug : null;
   const Icon = icons[project.icon];
   const shots = screenshots[project.slug];
   return (
@@ -86,19 +88,32 @@ function ProjectCard({ project }: { project: Project }) {
         <p className="mt-2 font-medium text-fg/90">{project.summary}</p>
         <p className="mt-3 flex-1 leading-relaxed text-muted">{project.description}</p>
 
-        {project.url && (
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
-          >
-            {ui.liveExample}
-            <ArrowUpRight className="size-4" />
-          </a>
+        {(servicePage || project.url) && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {servicePage && (
+              <a
+                href={pageHref(servicePage, lang)}
+                className="group/more inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                {ui.readMore}
+                <ArrowRight className="size-4 transition-transform group-hover/more:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/more:-translate-x-0.5" />
+              </a>
+            )}
+            {project.url && (
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                {ui.liveExample}
+                <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+              </a>
+            )}
+          </div>
         )}
 
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label={ui.techStack}>
           {project.stack.map((t) => (
             <li key={t} className="rounded-md bg-bg px-2.5 py-1 font-mono text-xs text-muted ring-1 ring-line">
               {t}
@@ -155,7 +170,7 @@ export function Projects() {
             >
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">{w.name}</h4>
-                <ArrowUpRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                <ArrowUpRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
               </div>
               <p className="mt-1 font-mono text-xs text-accent">{w.client}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted">{w.description}</p>

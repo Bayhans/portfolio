@@ -296,6 +296,131 @@ export const no: Content = {
     mainNav: "Hovedmeny",
     toLight: "Bytt til lyst tema",
     toDark: "Bytt til mørkt tema",
-    otherLang: { code: "EN", label: "Read in English", hreflang: "en" },
+    language: "Språk",
+    readMore: "Les mer",
+    restaurantsMore: "Alt om nettsider for restauranter",
+    backHome: "Tilbake til porteføljen",
+    morePages: "Mer",
+    techStack: "Teknologier",
+    breadcrumb: "Du er her",
+  },
+
+  landing: {
+    restaurants: {
+      navLabel: "Nettside for restaurant",
+      metaTitle: "Nettside for restaurant med menyen på nett · Bayan Alghourani",
+      metaDescription:
+        "Raske, mobilvennlige nettsider for restauranter med hele menyen, priser og allergener, åpningstider, kart og kontakt med ett trykk. Laget og holdt oppdatert av en frilansutvikler.",
+      eyebrow: "Nettsider for restauranter",
+      title: "En nettside for restauranten din, med menyen først.",
+      intro:
+        "De fleste gjestene sjekker deg på mobilen før de kommer. Jeg lager raske og pene nettsider for restauranter med hele menyen, priser og allergener, og jeg tar meg av alt fra design til lansering og oppdateringer.",
+      cta: "Få en nettside til restauranten din",
+      mailSubject: "Nettside til restauranten min",
+      mailBody: "Hei Bayan,\n\nNavn på restauranten:\nHvor den ligger:\nHar dere nettside i dag?:\nHva ønsker dere på den nye siden?:\n",
+      featuresTitle: "Dette får du",
+      features: [
+        { icon: "menu", title: "Menyen først", text: "Hver rett med størrelser, priser og allergener, lett å lese på alle skjermer." },
+        { icon: "phone", title: "Laget for mobil", text: "Bygget for mobilen først, der de fleste gjestene dine ser den." },
+        { icon: "map", title: "Lett å finne og kontakte", text: "Åpningstider, adresse, kart og knapper for å ringe eller sende melding med ett trykk." },
+        { icon: "search", title: "Synlig på Google", text: "Raske sider med riktige titler, beskrivelser og bedriftsopplysninger." },
+        { icon: "palette", title: "Ditt eget uttrykk", text: "Designet rundt restauranten din: dine farger, dine bilder, ikke en ferdig mal." },
+        { icon: "refresh", title: "Alltid oppdatert", text: "Ny rett eller ny pris? Send meg en melding, så er det fikset." },
+      ],
+      stepsTitle: "Slik foregår det",
+      steps: [
+        { title: "En kort prat", text: "Du forteller om restauranten, menyen og hva du vil at gjestene skal finne." },
+        { title: "Design og meny", text: "Du sender meny, bilder og åpningstider. Jeg designer siden rundt restauranten din og bygger den." },
+        { title: "Prøv den på mobilen", text: "Du tester siden på din egen mobil og sier fra om endringer, til du er fornøyd." },
+        { title: "Live, og alltid oppdatert", text: "Siden går live på din adresse. Ny rett eller ny pris? Send meg en melding, så er det gjort." },
+      ],
+      faqTitle: "Spørsmål restauranteiere stiller",
+      faq: [
+        {
+          q: "Hva koster en nettside for restaurant?",
+          a: "Det kommer an på hvor stor menyen er, hvor mange språk du vil ha og eventuelle ekstra ønsker. Send meg litt informasjon om restauranten, så svarer jeg med en pris.",
+        },
+        {
+          q: "Hvor lang tid tar det?",
+          a: "Vanligvis noen uker. Mesteparten av tiden går med til å få på plass meny, bilder og tekster, så det kan gå raskere hvis du har dem klare.",
+        },
+        {
+          q: "Kan jeg endre menyen og prisene senere?",
+          a: "Ja. Send meg endringen, så oppdaterer jeg den for deg. Vil du heller endre menyen selv, kan jeg sette opp det også.",
+        },
+        {
+          q: "Kan menyen vise allergener?",
+          a: "Ja. Hver rett kan vise allergener og størrelser, tydelig og likt på hele menyen.",
+        },
+        {
+          q: "Kan gjestene bestille på nett?",
+          a: "Siden kan lenke rett til bestillings- eller leveringstjenesten du allerede bruker, så gjestene finner den med ett trykk.",
+        },
+        {
+          q: "Blir restauranten synlig på Google?",
+          a: "Siden er laget for å bli funnet: raske sider, riktige titler og beskrivelser, og åpningstider og kontaktinfo i en form Google forstår.",
+        },
+      ],
+      closingTitle: "Klar for å få menyen på nett?",
+      closingText: "Send meg en kort e-post om restauranten din. Jeg svarer med hvordan jeg ville løst det og hva det koster.",
+    },
+    logistics: {
+      navLabel: "Leveringssystem",
+      metaTitle: "Leverings- og logistikksystem for budfirmaer · Bayan Alghourani",
+      metaDescription:
+        "Et komplett system for pakkelevering: bestillinger, ruter, sjåfører, lager og pakkesporing for kundene. Kjører som WordPress-utvidelse eller frittstående, med .NET-API for større oppsett.",
+      eyebrow: "Leverings- og logistikksystemer",
+      title: "Ett system for hele leveringsflyten.",
+      intro:
+        "Fra bestillingen til kundens dør: ett system for kontoret, lageret, sjåførene og kundene dine. Jeg har bygget det for et pakkeleveringsfirma, og jeg kan tilpasse det til måten dere jobber på.",
+      cta: "Fortell meg om firmaet ditt",
+      mailSubject: "Leveringssystem for firmaet vårt",
+      mailBody: "Hei Bayan,\n\nFirmanavn:\nHva vi leverer:\nAntall sjåfører:\nHva vi bruker i dag:\nHva vi trenger:\n",
+      featuresTitle: "Dette gjør systemet",
+      features: [
+        { icon: "package", title: "Bestillinger og forhandlere", text: "Registrer bestillinger og forhandlerne som sender dem, med priser, status og full historikk på ett sted." },
+        { icon: "route", title: "Ruter og sjåfører", text: "Planlegg ruter, fordel sjåfører og vit alltid hvor hver pakke er." },
+        { icon: "phone", title: "Sjåførvisning på mobilen", text: "Sjåførene ser stoppene sine, oppdaterer status og bekrefter leveringer fra mobilen." },
+        { icon: "link", title: "Sporingslenke til kundene", text: "Hver kunde får en privat sporingslenke. Ingen app og ingen innlogging." },
+        { icon: "warehouse", title: "Lager og kontor", text: "Egne sider for lageransatte og kontoret, som viser det hver rolle trenger." },
+        { icon: "plug", title: "Passer oppsettet ditt", text: "Kjører som utvidelse på WordPress-siden din eller frittstående på en hvilken som helst PHP-server, med .NET-API for større oppsett." },
+        { icon: "shield", title: "Sikkert, med full historikk", text: "Innlogging med roller, databaseoppdateringer som kjører trygt av seg selv, og full historikk over hver endring." },
+        { icon: "layers", title: "Kobles til systemene dine", text: "Et REST-API lar det snakke med nettsiden, nettbutikken eller regnskapet ditt." },
+      ],
+      stackTitle: "Bygget med",
+      stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "JWT", "WPF", "PHP 8", "MySQL", "WordPress", "Next.js", "Docker"],
+      stepsTitle: "Slik jobber vi sammen",
+      steps: [
+        { title: "Slik jobber dere i dag", text: "Vi går gjennom bestillinger, ruter, sjåfører og kunder, og hva som bremser dere." },
+        { title: "Tilpasset dere", text: "Jeg tilpasser systemet til prisene, sonene, statusene og arbeidsmåten deres." },
+        { title: "Testet med teamet", text: "Kontor, lager og sjåfører prøver det med ekte bestillinger før noe endres." },
+        { title: "Live, med support", text: "Vi bytter over, og jeg er der for feilrettinger, nye funksjoner og spørsmål." },
+      ],
+      faqTitle: "Vanlige spørsmål",
+      faq: [
+        {
+          q: "Er dette et ferdig produkt eller bygget fra bunnen av?",
+          a: "Kjernen er allerede bygget. Jeg tilpasser den til rutene, prisene og arbeidsflyten deres, så dere får et system som passer uten å starte fra null.",
+        },
+        {
+          q: "Kan det brukes sammen med nettsiden vi har i dag?",
+          a: "Ja. Det kan kjøre som utvidelse på en WordPress-side, eller frittstående på en hvilken som helst PHP-server, uten at dere må flytte nettsiden.",
+        },
+        {
+          q: "Trenger kundene våre en app?",
+          a: "Nei. Hver kunde får en privat sporingslenke som åpnes i hvilken som helst nettleser.",
+        },
+        {
+          q: "Kan det kobles til andre systemer vi bruker?",
+          a: "Ja. Systemet har et REST-API, så det kan utveksle data med nettsiden, nettbutikken, regnskapet eller andre verktøy.",
+        },
+        {
+          q: "Hva koster det?",
+          a: "Det kommer an på hvor mye som må tilpasses og hvor mange som skal bruke det. Fortell meg om firmaet ditt, så kommer jeg tilbake med et forslag.",
+        },
+      ],
+      closingTitle: "La oss snakke om leveringsflyten deres.",
+      closingText: "Send meg en kort e-post om firmaet og hva dere trenger. Jeg svarer med hvordan systemet kan hjelpe.",
+    },
   },
 };

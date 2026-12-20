@@ -1,14 +1,20 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/data/content";
-import { no } from "@/data/content.no";
+import { alternatesFor, langs, pageUrl, routes, type Page } from "@/lang";
 
 export const dynamic = "force-static";
 
-// Both language versions, each pointing to the other, so Google shows the right one to each searcher
+// Every page in every language, each listing its translations, so Google shows each searcher the right one
 export default function sitemap(): MetadataRoute.Sitemap {
-  const languages = { en: site.url, nb: no.site.url };
-  return [
-    { url: site.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1, alternates: { languages } },
-    { url: no.site.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1, alternates: { languages } },
-  ];
+  return (Object.keys(routes) as Page[]).flatMap((page) =>
+    langs.map((lang) => {
+      const { en, nb, ar } = alternatesFor(page);
+      return {
+        url: pageUrl(page, lang),
+        lastModified: new Date(),
+        changeFrequency: "monthly" as const,
+        priority: page === "home" ? 1 : 0.8,
+        alternates: { languages: { en, nb, ar } },
+      };
+    }),
+  );
 }

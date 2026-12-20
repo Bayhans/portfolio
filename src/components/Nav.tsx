@@ -3,12 +3,16 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useContent } from "@/i18n";
+import { useContent, usePage } from "@/i18n";
+import { homeHref } from "@/lang";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Nav() {
-  const { navItems, site, ui } = useContent();
+  const { lang, navItems, site, ui } = useContent();
+  const page = usePage();
+  // on the service pages, menu links go back to the sections of the home page
+  const sectionBase = page === "home" ? "" : homeHref(lang);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
   const [scrolled, setScrolled] = useState(false);
@@ -40,12 +44,12 @@ export function Nav() {
     >
       <motion.div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-0.5 origin-left bg-linear-to-r from-accent to-accent-2"
+        className="absolute inset-x-0 top-0 h-0.5 origin-left bg-linear-to-r from-accent to-accent-2 rtl:origin-right rtl:bg-linear-to-l"
         style={{ scaleX: progress }}
       />
 
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6" aria-label={ui.mainNav}>
-        <a href="#top" className="font-mono text-sm font-semibold tracking-tight">
+        <a href={page === "home" ? "#top" : homeHref(lang)} dir="ltr" className="font-mono text-sm font-semibold tracking-tight">
           <span className="text-gradient">&lt;</span>
           {site.firstName}
           <span className="text-gradient"> /&gt;</span>
@@ -55,7 +59,7 @@ export function Nav() {
           {navItems.map((item) => (
             <a
               key={item.id}
-              href={`#${item.id}`}
+              href={`${sectionBase}#${item.id}`}
               className={`relative rounded-full px-3 py-2 text-sm lg:px-4 transition-colors ${
                 active === item.id ? "text-fg" : "text-muted hover:text-fg"
               }`}
@@ -70,7 +74,7 @@ export function Nav() {
               {item.label}
             </a>
           ))}
-          <div className="ml-3 flex items-center gap-2">
+          <div className="ms-3 flex items-center gap-2">
             <LangSwitch />
             <ThemeToggle />
           </div>
@@ -111,7 +115,7 @@ export function Nav() {
                   transition={{ delay: 0.04 * i }}
                 >
                   <a
-                    href={`#${item.id}`}
+                    href={`${sectionBase}#${item.id}`}
                     onClick={() => setOpen(false)}
                     className="block py-3 text-lg text-muted hover:text-fg"
                   >

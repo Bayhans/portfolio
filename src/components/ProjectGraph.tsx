@@ -323,7 +323,7 @@ export function ProjectGraph({ variant = "wide" }: { variant?: "wide" | "tall" }
 
   return (
     <div>
-      <div className="relative">
+      <div className="relative" dir="ltr">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}

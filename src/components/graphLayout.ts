@@ -1,5 +1,6 @@
 // Layout for the project map. Pure and deterministic, so the server and the browser compute the same positions.
 import { clientWork, coretrek, en, projects, type Content } from "@/data/content";
+import { ar } from "@/data/content.ar";
 import { no } from "@/data/content.no";
 
 export type Kind = "me" | "project" | "work" | "tech";
@@ -97,7 +98,7 @@ export function labelOf(id: string, kind: Kind, c: Content = en): string {
 
 /** The layout makes room for the longest name across all languages, so it fits every version */
 const longestLabel = (id: string, kind: Kind) =>
-  [en, no].map((c) => labelOf(id, kind, c)).reduce((a, b) => (b.length > a.length ? b : a));
+  [en, no, ar].map((c) => labelOf(id, kind, c)).reduce((a, b) => (b.length > a.length ? b : a));
 
 // Ring order: start with the first hub, then always the one sharing the most tech with the last
 const ring = (() => {

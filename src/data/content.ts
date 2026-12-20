@@ -384,13 +384,154 @@ export const ui = {
   mainNav: "Main",
   toLight: "Switch to light theme",
   toDark: "Switch to dark theme",
-  /** The language switch shows the other language */
-  otherLang: { code: "NO", label: "Les på norsk", hreflang: "nb" },
+  language: "Language",
+  readMore: "Read more",
+  restaurantsMore: "Everything about restaurant websites",
+  backHome: "Back to the portfolio",
+  morePages: "More",
+  techStack: "Tech stack",
+  breadcrumb: "You are here",
 };
 
-/** Everything above, as one bundle; the Norwegian version (content.no.ts) has the same shape */
+/** A landing page for one service, aimed at people searching for it */
+export type Landing = {
+  /** Short name, used in links and the footer */
+  navLabel: string;
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  cta: string;
+  mailSubject: string;
+  mailBody: string;
+  featuresTitle: string;
+  features: { icon: string; title: string; text: string }[];
+  stackTitle?: string;
+  stack?: string[];
+  stepsTitle: string;
+  steps: { title: string; text: string }[];
+  faqTitle: string;
+  faq: { q: string; a: string }[];
+  closingTitle: string;
+  closingText: string;
+};
+
+export const landing: { restaurants: Landing; logistics: Landing } = {
+  restaurants: {
+    navLabel: "Restaurant websites",
+    metaTitle: "Restaurant website with your menu online · Bayan Alghourani",
+    metaDescription:
+      "Fast, mobile-friendly restaurant websites with the full menu, prices and allergens, opening hours, map and one-tap contact. Built and kept up to date by a freelance developer.",
+    eyebrow: "Restaurant websites",
+    title: "A restaurant website that puts your menu first.",
+    intro:
+      "Most guests look you up on their phone before they come. I build fast, good-looking restaurant websites with your full menu, prices and allergens, and I handle everything from design to going live and keeping it up to date.",
+    cta: "Get a website for your restaurant",
+    mailSubject: restaurantOffer.mailSubject,
+    mailBody: restaurantOffer.mailBody,
+    featuresTitle: "What your website includes",
+    features: restaurantOffer.points,
+    stepsTitle: "How it works",
+    steps: [
+      { title: "A short chat", text: "You tell me about your restaurant, your menu and what you want guests to find." },
+      { title: "Design and menu", text: "You send your menu, photos and opening hours. I design the site around your restaurant and build it." },
+      { title: "Check it on your phone", text: "You try the site on your own phone and tell me what to change, until you're happy." },
+      { title: "Live, and kept up to date", text: "The site goes live on your address. New dish or new price? Send me a message and it's done." },
+    ],
+    faqTitle: "Questions restaurant owners ask",
+    faq: [
+      {
+        q: "What does a restaurant website cost?",
+        a: "It depends on the size of the menu, how many languages you want and any extras. Send me a few details about your restaurant and I'll reply with a price.",
+      },
+      {
+        q: "How long does it take?",
+        a: "Usually a few weeks. Most of the time goes to getting the menu, photos and texts in place, so it can be faster if you have them ready.",
+      },
+      {
+        q: "Can I change the menu and prices later?",
+        a: "Yes. Send me the change and I update it for you. If you'd rather edit the menu yourself, I can set that up too.",
+      },
+      {
+        q: "Can the menu show allergens?",
+        a: "Yes. Every dish can show its allergens and sizes, clearly and the same way across the whole menu.",
+      },
+      {
+        q: "Can guests order online?",
+        a: "The site can link straight to the ordering or delivery service you already use, so guests find it in one tap.",
+      },
+      {
+        q: "Will my restaurant show up on Google?",
+        a: "The site is built to be found: fast pages, the right titles and descriptions, and your opening hours and contact details in a form Google understands.",
+      },
+    ],
+    closingTitle: "Ready to put your menu online?",
+    closingText: "Send me a short email about your restaurant. I'll reply with how I'd do it and what it costs.",
+  },
+  logistics: {
+    navLabel: "Delivery systems",
+    metaTitle: "Delivery and logistics system for courier companies · Bayan Alghourani",
+    metaDescription:
+      "A complete delivery management system: orders, routes, drivers, warehouse and live parcel tracking for customers. Runs as a WordPress plugin or on its own, with a .NET API for larger setups.",
+    eyebrow: "Delivery and logistics systems",
+    title: "One system for your whole delivery flow.",
+    intro:
+      "From the order to the customer's door: one system for your office, your warehouse, your drivers and your customers. I've built it for a parcel delivery company, and I can adapt it to the way your company works.",
+    cta: "Tell me about your company",
+    mailSubject: "Delivery system for our company",
+    mailBody: "Hi Bayan,\n\nCompany name:\nWhat we deliver:\nHow many drivers:\nWhat we use today:\nWhat we need:\n",
+    featuresTitle: "What the system does",
+    features: [
+      { icon: "package", title: "Orders and dealers", text: "Register orders and the dealers who send them, with prices, statuses and full history in one place." },
+      { icon: "route", title: "Routes and drivers", text: "Plan routes, assign drivers and always know where every package is." },
+      { icon: "phone", title: "Driver view on the phone", text: "Drivers see their stops, update statuses and confirm deliveries from their phone." },
+      { icon: "link", title: "Tracking link for customers", text: "Every customer gets a private tracking link. No app and no login needed." },
+      { icon: "warehouse", title: "Warehouse and office", text: "Separate pages for warehouse staff and the office, each showing what that role needs." },
+      { icon: "plug", title: "Fits your setup", text: "Runs as a plugin on your WordPress site or on its own on any PHP host, with a .NET API for larger setups." },
+      { icon: "shield", title: "Secure, with full history", text: "Logins with roles, database updates that apply themselves safely, and a complete history of every change." },
+      { icon: "layers", title: "Connects to your systems", text: "A REST API lets it talk to your website, webshop or accounting." },
+    ],
+    stackTitle: "Built with",
+    stack: [".NET 8", "ASP.NET Core", "CQRS", "Event sourcing", "Redis", "JWT", "WPF", "PHP 8", "MySQL", "WordPress", "Next.js", "Docker"],
+    stepsTitle: "How we work together",
+    steps: [
+      { title: "How you work today", text: "We go through your orders, routes, drivers and customers, and what slows you down." },
+      { title: "Adapted to you", text: "I adapt the system to your prices, zones, statuses and the way your team works." },
+      { title: "Tested with your team", text: "Office, warehouse and drivers try it with real orders before anything changes." },
+      { title: "Live, with support", text: "We switch over, and I stay around for fixes, new features and questions." },
+    ],
+    faqTitle: "Common questions",
+    faq: [
+      {
+        q: "Is this a ready-made product or built from scratch?",
+        a: "The core is already built. I adapt it to your routes, prices and workflow, so you get a system that fits without starting from zero.",
+      },
+      {
+        q: "Can it work with our existing website?",
+        a: "Yes. It can run as a plugin on a WordPress site, or on its own on any PHP host, without moving your website.",
+      },
+      {
+        q: "Do our customers need an app?",
+        a: "No. Every customer gets a private tracking link that opens in any browser.",
+      },
+      {
+        q: "Can it connect to our other systems?",
+        a: "Yes. The system has a REST API, so it can exchange data with your website, webshop, accounting or other tools.",
+      },
+      {
+        q: "What does it cost?",
+        a: "It depends on how much needs to be adapted and how many people will use it. Tell me about your company and I'll come back with a proposal.",
+      },
+    ],
+    closingTitle: "Let's talk about your delivery flow.",
+    closingText: "Send me a short email about your company and what you need. I'll reply with how the system can help.",
+  },
+};
+
+/** Everything above, as one bundle; the Norwegian and Arabic versions have the same shape */
 export const en = {
-  lang: "en" as "en" | "no",
+  lang: "en" as "en" | "no" | "ar",
   site,
   heroRoles,
   heroTagline,
@@ -408,6 +549,7 @@ export const en = {
   restaurantOffer,
   navItems,
   ui,
+  landing,
 };
 
 export type Content = typeof en;

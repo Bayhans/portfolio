@@ -33,7 +33,7 @@
   --color-line: var(--border);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), var(--font-arabic);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -50,7 +50,7 @@ html.dark {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist-sans), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -139,3 +139,16 @@ body {
   }
 }
 
+
+/* Arabic: letters must join up, so no extra letter spacing, and a little more line height */
+:lang(ar) * {
+  letter-spacing: 0 !important;
+}
+:lang(ar) body {
+  line-height: 1.7;
+}
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3 {
+  line-height: 1.35;
+}

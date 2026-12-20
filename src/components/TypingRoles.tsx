@@ -42,7 +42,7 @@ export function TypingRoles({ phrases }: { phrases: string[] }) {
       </span>
       <span
         aria-hidden="true"
-        className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-[caret_1s_steps(1)_infinite] rounded-full bg-accent"
+        className="ms-1 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-[caret_1s_steps(1)_infinite] rounded-full bg-accent"
       />
     </span>
   );

@@ -18,20 +18,20 @@ export function Experience() {
     <section id="experience" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeading eyebrow={ui.experienceEyebrow} title={ui.experienceTitle} />
 
-      <ol ref={ref} className="relative ml-4 max-w-3xl sm:ml-6">
-        <div aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-px bg-line" />
+      <ol ref={ref} className="relative ms-4 max-w-3xl sm:ms-6">
+        <div aria-hidden="true" className="absolute top-2 bottom-2 start-0 w-px bg-line" />
         <motion.div
           aria-hidden="true"
-          className="absolute top-2 bottom-2 left-0 w-px origin-top bg-linear-to-b from-accent to-accent-2"
+          className="absolute top-2 bottom-2 start-0 w-px origin-top bg-linear-to-b from-accent to-accent-2"
           style={{ scaleY }}
         />
 
         {timeline.map((entry, i) => {
           const Icon = entry.kind === "work" ? Briefcase : GraduationCap;
           return (
-            <li key={entry.title} className="relative pb-14 pl-10 last:pb-0 sm:pl-12">
+            <li key={entry.title} className="relative pb-14 ps-10 last:pb-0 sm:ps-12">
               <motion.span
-                className="absolute top-0.5 -left-4 grid size-8 place-items-center rounded-full border border-line bg-elevated text-accent"
+                className="absolute top-0.5 -start-4 grid size-8 place-items-center rounded-full border border-line bg-elevated text-accent"
                 initial={{ scale: 0 }}
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true, margin: "-80px" }}

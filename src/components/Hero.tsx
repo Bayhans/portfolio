@@ -43,13 +43,15 @@ export function Hero() {
           {ui.heroBadge}
         </motion.p>
 
-        <motion.h1 variants={item} className="text-[2.6rem] leading-tight font-semibold tracking-tight sm:text-7xl">
-          {ui.heroHello} {site.firstName}.
-        </motion.h1>
-
-        <motion.p variants={item} className="mt-3 min-h-[1.3em] text-[clamp(1.25rem,6.4vw,1.5rem)] font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
-          <TypingRoles phrases={heroRoles} />
-        </motion.p>
+        {/* One heading with my name and role, so search engines read "Bayan, full-stack developer" */}
+        <h1>
+          <motion.span variants={item} className="block text-[2.6rem] leading-tight font-semibold tracking-tight sm:text-7xl">
+            {ui.heroHello} {site.firstName}.
+          </motion.span>
+          <motion.span variants={item} className="mt-3 block min-h-[1.3em] text-[clamp(1.25rem,6.4vw,1.5rem)] font-semibold tracking-tight whitespace-nowrap sm:mt-4 sm:text-5xl">
+            <TypingRoles phrases={heroRoles} />
+          </motion.span>
+        </h1>
 
         <motion.p variants={item} className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
           {heroTagline} {ui.heroTaglineEnd}
@@ -61,7 +63,7 @@ export function Hero() {
             className="group inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
           >
             {ui.heroSeeWork}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
           </a>
           <a
             href={`mailto:${site.email}`}
@@ -70,7 +72,7 @@ export function Hero() {
             <Mail className="size-4" />
             {ui.heroContact}
           </a>
-          <div className="flex items-center gap-1 sm:ml-2">
+          <div className="flex items-center gap-1 sm:ms-2">
             <a href={site.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:text-fg">
               <GitHubIcon />
             </a>
