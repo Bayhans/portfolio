@@ -9,7 +9,7 @@ export const site = {
   github: "https://github.com/Bayhans",
   linkedin: "https://www.linkedin.com/in/bayan-alghourani",
   description:
-    "Freelance full-stack developer building web apps, APIs and WordPress platforms with React, TypeScript, .NET and PHP.",
+    "Freelance full-stack developer building web apps, APIs, WordPress platforms and restaurant websites with React, Next.js, TypeScript, .NET and PHP.",
   shareDescription:
     "Web apps, APIs and WordPress platforms with React, TypeScript, .NET and PHP, built end to end and looked after after launch.",
 };

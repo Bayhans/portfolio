@@ -9,12 +9,14 @@ import { ForRestaurants } from "./ForRestaurants";
 import { Services } from "./Services";
 
 import { LangProvider } from "@/i18n";
+import { StructuredData } from "./StructuredData";
 import { contentFor, type Lang } from "@/lang";
 
 /** The whole one-page site, in one language */
 export function HomePage({ lang }: { lang: Lang }) {
   return (
     <LangProvider lang={lang}>
+      <StructuredData content={contentFor[lang]} />
       <a
         href="#about"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-bg"

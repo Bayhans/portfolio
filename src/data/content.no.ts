@@ -12,7 +12,7 @@ export const no: Content = {
     title: "Frilans fullstack-utvikler",
     url: "https://bayhans.github.io/portfolio/no/",
     description:
-      "Frilans fullstack-utvikler som lager webapper, API-er og WordPress-plattformer med React, TypeScript, .NET og PHP.",
+      "Frilans fullstack-utvikler som lager webapper, API-er, WordPress-plattformer og nettsider for restauranter med React, Next.js, TypeScript, .NET og PHP.",
     shareDescription:
       "Webapper, API-er og WordPress-plattformer med React, TypeScript, .NET og PHP, bygget fra start til slutt og fulgt opp etter lansering.",
   },
