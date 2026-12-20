@@ -7,13 +7,13 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return (Object.keys(routes) as Page[]).flatMap((page) =>
     langs.map((lang) => {
-      const { en, nb, ar } = alternatesFor(page);
+      const { en, nb } = alternatesFor(page);
       return {
         url: pageUrl(page, lang),
         lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: page === "home" ? 1 : 0.8,
-        alternates: { languages: { en, nb, ar } },
+        alternates: { languages: { en, nb } },
       };
     }),
   );

@@ -300,7 +300,6 @@ export const no: Content = {
     readMore: "Les mer",
     restaurantsMore: "Alt om nettsider for restauranter",
     backHome: "Tilbake til porteføljen",
-    morePages: "Mer",
     techStack: "Teknologier",
     breadcrumb: "Du er her",
   },

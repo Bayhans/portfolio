@@ -92,7 +92,7 @@ export function StructuredData({ content }: { content: Content }) {
           "@id": "https://bayhans.github.io/portfolio/#site",
           url: "https://bayhans.github.io/portfolio/",
           name: site.name,
-          inLanguage: ["en", "nb", "ar"],
+          inLanguage: ["en", "nb"],
         },
       },
       person,

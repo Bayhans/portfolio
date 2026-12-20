@@ -1,9 +1,8 @@
-// After `next build`: mark the Norwegian and Arabic pages with their language (and right-to-left for
-// Arabic) right in the HTML, so search engines and screen readers see it before any script runs.
+// After `next build`: mark the Norwegian pages with their language right in the HTML, so search engines and screen readers see it before any script runs.
 import fs from "node:fs";
 import path from "node:path";
 
-const langs = { no: '<html lang="nb"', ar: '<html lang="ar" dir="rtl"' };
+const langs = { no: '<html lang="nb"' };
 
 for (const [folder, tag] of Object.entries(langs)) {
   const pages = fs.readdirSync(path.join("out", folder), { recursive: true }).filter((f) => f.endsWith("index.html"));

@@ -9,7 +9,6 @@ import { htmlLang, langs, pageHref, type Lang } from "@/lang";
 const names: Record<Lang, { code: string; name: string }> = {
   en: { code: "EN", name: "English" },
   no: { code: "NO", name: "Norsk" },
-  ar: { code: "AR", name: "العربية" },
 };
 
 /** Switches to the same page in another language and remembers the choice */

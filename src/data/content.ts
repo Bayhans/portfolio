@@ -388,7 +388,6 @@ export const ui = {
   readMore: "Read more",
   restaurantsMore: "Everything about restaurant websites",
   backHome: "Back to the portfolio",
-  morePages: "More",
   techStack: "Tech stack",
   breadcrumb: "You are here",
 };
@@ -529,9 +528,9 @@ export const landing: { restaurants: Landing; logistics: Landing } = {
   },
 };
 
-/** Everything above, as one bundle; the Norwegian and Arabic versions have the same shape */
+/** Everything above, as one bundle; the Norwegian version has the same shape */
 export const en = {
-  lang: "en" as "en" | "no" | "ar",
+  lang: "en" as "en" | "no",
   site,
   heroRoles,
   heroTagline,
