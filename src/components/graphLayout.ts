@@ -45,7 +45,7 @@ export const WIDE: LayoutConfig = {
 };
 
 /** Phones: the same map, tall and narrow, icons only (names appear on tap).
- *  Logistics on top, CoreTrek at the bottom, BayBoard left, KomplettPizza and Abjad right. */
+ *  Logistics on top, CoreTrek at the bottom, BayBoard left, Restaurants and Digital Learning right. */
 export const TALL: LayoutConfig = {
   W: 340,
   H: 800,

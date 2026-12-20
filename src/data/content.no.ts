@@ -24,7 +24,7 @@ export const no: Content = {
   about: {
     intro: [
       "Jeg er en fullstack-utvikler som lager komplette løsninger, fra databasen og API-et til grensesnittet folk bruker hver dag. Jeg jobber med React og TypeScript i frontend og .NET og PHP i backend, og jeg tar prosjekter fra de første kravene gjennom arkitektur, utvikling og lansering til langsiktig vedlikehold.",
-      "Jeg bryr meg om programvare som er godt testet, tydelig dokumentert og lett for neste utvikler å sette seg inn i, og jeg liker å bygge for ekte fellesskap, fra logistikkselskaper til barn som lærer arabisk. Jeg er åpen for frilansoppdrag og for å bli med i et team der jeg kan ta ansvar for meningsfullt arbeid.",
+      "Jeg bryr meg om programvare som er godt testet, tydelig dokumentert og lett for neste utvikler å sette seg inn i, og jeg liker å bygge for ekte fellesskap, fra logistikkselskaper til skoler og elever. Jeg er åpen for frilansoppdrag og for å bli med i et team der jeg kan ta ansvar for meningsfullt arbeid.",
     ],
   },
 
@@ -76,11 +76,12 @@ export const no: Content = {
   projects: [
     {
       ...enProject("abjad"),
-      tag: "Eget prosjekt",
+      name: "Digital læring",
+      tag: "Læringsplattformer · Fullstack",
       status: "Under arbeid",
-      summary: "Læringsplattform i arabisk og Koranen for barn.",
+      summary: "Læringsplattformer for skoler, foreninger og organisasjoner.",
       description:
-        "Sju pedagogiske bokstavspill, utskrivbare skriveark, en Koran-leser der resitasjonen følger teksten vers for vers og en memoreringslogg, pluss et lærerstudio for å spille inn uttale rett i nettleseren.",
+        "Nettsteder for å lære, øve og følge fremgang, bygget rundt hvordan en gruppe faktisk underviser: interaktive spill og oppgaver, utskrivbare arbeidsark, lyd- og leseverktøy, fremdriftsoversikt og et studio der lærerne legger inn eget innhold rett i nettleseren. Den første er en språk- og leseplattform for barn, som er under aktiv utvikling.",
     },
     {
       ...enProject("bayboard"),
@@ -275,7 +276,7 @@ export const no: Content = {
     clientWorkTitle: "Kundeprosjekter",
     clientWorkText: "Prosjekter levert for kunder som webutvikler i CoreTrek.",
     screenshotAlt: {
-      abjad: "Abjad, en plattform for å lære arabisk og Koranen, på datamaskin og mobil",
+      abjad: "En læringsplattform for barn, på datamaskin og mobil",
       restaurants: "En nettside jeg har laget for en restaurant, på datamaskin og mobil",
     },
     mapLabel: "Kart over prosjektene mine, kundearbeidet i CoreTrek og teknologiene bak dem",

@@ -25,7 +25,7 @@ export const heroTagline = "I build clean, reliable products end to end.";
 export const about = {
   intro: [
     "I'm a full-stack developer who builds complete products, from the database and API to the interface people use every day. I work across React and TypeScript on the front end and .NET and PHP on the back end, and I take projects from first requirements through architecture, development and deployment to long-term maintenance.",
-    "I care about software that is well tested, clearly documented and easy for the next developer to pick up, and I like building for real communities, from logistics companies to children learning Arabic. I'm open to freelance projects and to joining a team where I can take ownership of meaningful work.",
+    "I care about software that is well tested, clearly documented and easy for the next developer to pick up, and I like building for real communities, from logistics companies to schools and learners. I'm open to freelance projects and to joining a team where I can take ownership of meaningful work.",
   ],
 };
 
@@ -120,12 +120,12 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "abjad",
-    name: "Abjad",
-    tag: "Own project",
+    name: "Digital Learning",
+    tag: "Learning platforms · Full-stack",
     status: "In progress",
-    summary: "Arabic and Quran learning platform for children.",
+    summary: "Learning platforms for schools, communities and organisations.",
     description:
-      "Seven educational letter games, printable handwriting worksheets, a Quran reader with verse-by-verse recitation sync and a memorization tracker, plus a teacher studio for recording pronunciations in the browser.",
+      "Online places to learn, practise and follow progress, built around how a group actually teaches: interactive games and exercises, printable worksheets, audio and reading tools, progress tracking, and a studio where teachers add their own content in the browser. The first one is a language and reading platform for children, now in active development.",
     stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "PostgreSQL"],
     icon: "book",
     tech: ["react", "typescript", "vite", "tailwind", "postgres"],
@@ -363,7 +363,7 @@ export const ui = {
   clientWorkTitle: "Client work",
   clientWorkText: "Projects delivered for clients as a web developer at CoreTrek.",
   screenshotAlt: {
-    abjad: "Abjad, a platform for learning Arabic and the Quran, on a computer and on a phone",
+    abjad: "A learning platform for children, on a computer and on a phone",
     restaurants: "A restaurant website I built, on a computer and on a phone",
   } as Record<string, string>,
   mapLabel: "Map of my projects, my client work at CoreTrek and the technologies behind them",
